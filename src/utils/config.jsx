@@ -59,7 +59,7 @@ export const siteConfigData = {
 // ============================================================
 
 export const URLS = {
-  youtube: "https://www.youtube.com/@movappoficial",
+  youtube: "https://youtube.com/@elhackfunciona",
   facebook: "https://www.facebook.com/movappbymann",
   instagram: "https://www.instagram.com/movappbymann",
   tiktok: "https://www.tiktok.com/@movappbymann",
