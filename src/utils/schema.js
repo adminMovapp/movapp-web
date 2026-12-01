@@ -96,7 +96,7 @@ export const SCHEMA_DATA = {
          url: 'https://wa.me/5215578767442',
       },
       sameAs: [
-         'https://www.youtube.com/@movappoficial',
+         'https://youtube.com/@elhackfunciona',
          'https://www.facebook.com/movappbymann',
          'https://www.instagram.com/movappbymann',
          'https://www.tiktok.com/@movappbymann',
