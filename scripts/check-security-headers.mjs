@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { buildSecurityHeaders } from '../src/utils/securityHeaders.ts';
 
-const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // CRLF con core.autocrlf en Windows
 const block = toml.match(
    /\[\[headers\]\]\s*\n\s*for = "\/\*"\s*\n\s*\[headers\.values\]\n((?:[ \t]+[\w-]+ = ".*"\n?)+)/,
 )?.[1];

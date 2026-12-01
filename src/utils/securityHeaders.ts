@@ -24,8 +24,13 @@
 // (unsafe-inline) como Medio, conocido y aceptado.
 //
 // Origen de cada host permitido (inventario del código):
-//  - www.googletagmanager.com: gtag/js (GoogleAnalytics.astro). Collect de
-//    GA4: *.google-analytics.com, *.analytics.google.com, stats.g.doubleclick.net.
+//  - *.googletagmanager.com: gtag/js (GoogleAnalytics.astro); comodín por
+//    recomendación de Google. Collect de GA4: *.google-analytics.com,
+//    analytics.google.com + *.analytics.google.com, stats.g.doubleclick.net.
+//    OJO: *.analytics.google.com NO cubre el dominio sin subdominio, y gtag
+//    manda hits a https://analytics.google.com/g/collect -- sin esa entrada
+//    el navegador bloqueaba page_view/purchase/whatsapp_click en producción
+//    (G-C5WWRQ1V4J sin datos tras el lanzamiento, nov. 2026).
 //  - connect.facebook.net: fbevents.js, lo inyecta public/js/metaPixel.js.
 //    www.facebook.com: /tr (img del <noscript> en MetaPixelScript.astro y
 //    beacons de fbq).
@@ -85,7 +90,7 @@ export function cspDirectives({ apiOrigin, dev = false }: SecurityHeaderOptions 
       'script-src': [
          SELF,
          "'unsafe-inline'",
-         'https://www.googletagmanager.com',
+         'https://*.googletagmanager.com',
          'https://connect.facebook.net',
          'https://js.stripe.com',
          'https://*.js.stripe.com',
@@ -99,16 +104,18 @@ export function cspDirectives({ apiOrigin, dev = false }: SecurityHeaderOptions 
          'https://i.vimeocdn.com',
          'https://www.facebook.com',
          'https://*.google-analytics.com',
+         'https://analytics.google.com',
          'https://*.analytics.google.com',
-         'https://www.googletagmanager.com',
+         'https://*.googletagmanager.com',
          'https://*.stripe.com',
       ],
       'connect-src': [
          SELF,
          ...(apiOrigin ? [apiOrigin] : []),
          'https://*.google-analytics.com',
+         'https://analytics.google.com',
          'https://*.analytics.google.com',
-         'https://www.googletagmanager.com',
+         'https://*.googletagmanager.com',
          'https://stats.g.doubleclick.net',
          'https://www.facebook.com',
          'https://connect.facebook.net',
