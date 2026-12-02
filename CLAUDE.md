@@ -73,6 +73,7 @@ There is no local database or CMS. `src/api/api.jsx` calls an external API (`PUB
 - `getSiteConfig(request)` — resolves environment (`development`/`staging`/`production`) from the request hostname first, falling back to `PUBLIC_SITE_ENV` at build time; derives `siteUrl`, `noIndex`, `robotsContent`, etc. from that.
 - `generateSEOTags()` — used by `Layout.astro` for meta tags/OG/Twitter cards.
 - `src/pages/env-check.txt.ts` is a diagnostic route that dumps the resolved environment/config as plain text — useful for verifying which environment a given deploy resolved to.
+- `public/llms.txt` is a **static, hand-curated file** delivered by the SEO consultant every 2–4 weeks (intro, sections, LLM-oriented titles/descriptions); replace it byte for byte with `cp`. There is no generator: the old `src/pages/llms.txt.ts` endpoint (flat list from `SITE_PAGES` + `PAGE_SCHEMA` descriptions) was removed in Dec 2026 so it cannot shadow the file. Consequences: a new page or blog article does not appear there until an updated file arrives, and its URLs are hard-coded to `movapp.org` on every deploy, stage included. Decided (Dec 2026): it stays manual. No generator, no upload path and no repo access for the consultant; they send the file and the dev team publishes it.
 
 ### Schema.org / JSON-LD
 
