@@ -1,4 +1,5 @@
 import { BLOG_HOME_SECTIONS } from './blog.ts';
+import { ACTIVE_AUTHORS, authorPath } from './authors.ts';
 
 // Fuente única de las rutas indexables del sitio -- la consumen tanto
 // sitemap.xml.ts como llms.txt.ts, para que ninguna de las dos pueda quedar
@@ -17,6 +18,10 @@ import { BLOG_HOME_SECTIONS } from './blog.ts';
 export const BLOG_ARTICLE_PATHS = BLOG_HOME_SECTIONS.flatMap((section) =>
    section.articles.map((article) => ({ path: `/blog/${article.slug}/`, changefreq: 'yearly', priority: '0.5' })),
 );
+
+// Landings de autores activos (2026-12-06): entran solas al dar de alta un
+// perfil con active: true en authors.ts. /autor/ (sin landing) nunca.
+export const AUTHOR_PATHS = ACTIVE_AUTHORS.map((a) => ({ path: authorPath(a.slug), changefreq: 'monthly', priority: '0.5' }));
 
 export const SITE_PAGES = [
    { path: '/', changefreq: 'weekly', priority: '1.0' },
@@ -40,4 +45,5 @@ export const SITE_PAGES = [
    { path: '/blog/', changefreq: 'weekly', priority: '0.7' },
    { path: '/blog/evaluaciones/', changefreq: 'weekly', priority: '0.5' },
    ...BLOG_ARTICLE_PATHS,
+   ...AUTHOR_PATHS,
 ];

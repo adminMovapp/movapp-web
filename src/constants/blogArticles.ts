@@ -32,6 +32,14 @@ export interface BlogArticle {
    // Texto del breadcrumb visible y del último ListItem del BreadcrumbList.
    breadcrumbLabel: string;
    author: string;
+   // Perfiles (slugs de @constants/authors.ts) que firman el artículo y, si
+   // corresponde, el especialista que revisó el contenido (2026-12-06,
+   // landings /autor/). Opcionales en la ficha: sin "authors" se resuelve
+   // solo a partir de "author" (nombre o alias del perfil); un artículo con
+   // varios autores o con revisor los declara aquí. Siempre llenos (quizá
+   // vacíos) en BLOG_ARTICLES.
+   authors?: string[];
+   reviewers?: string[];
    // Fecha visible, formato "Mes D, AAAA" (la parsea parseSpanishDate).
    publishDate: string;
    // datePublished del schema con hora exacta (ISO 8601), cuando la ficha la
@@ -115,6 +123,7 @@ export type SeoArticleInput = Omit<
    related: string[];
 };
 
+import { findAuthorByName } from '@constants/authors.ts';
 import { BUEN_FIN_ARTICLE } from '@constants/blog-articles/buen-fin-apps-montadeudas.ts';
 import { EC3_FORUM_ARTICLE } from '@constants/blog-articles/ec3-cyber-innovation-forum-2026-europol.ts';
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
@@ -250,5 +259,7 @@ const TITLE_BY_SLUG = new Map(ARTICLES.map((a) => [a.slug, a.title]));
 
 export const BLOG_ARTICLES: BlogArticle[] = ARTICLES.map((article) => ({
    ...article,
+   authors: article.authors ?? [findAuthorByName(article.author)?.slug].filter((s): s is string => Boolean(s)),
+   reviewers: article.reviewers ?? [],
    relatedArticles: article.relatedArticles.map((r) => ({ slug: r.slug, title: TITLE_BY_SLUG.get(r.slug) ?? r.title })),
 }));

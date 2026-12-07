@@ -1,0 +1,46 @@
+---
+// "Sobre <nombre>": tarjetas con ícono circular + texto. Móvil (wireframe):
+// 2 columnas, la tercera tarjeta baja sola a la izquierda. Escritorio: 3.
+import { Image } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import BlogInline from '@sections/blog/BlogInline.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+}
+const { author } = Astro.props;
+---
+
+<section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
+   <StarField id={`autor-sobre-${author.slug}`} ambientCount={35} />
+   <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">{author.aboutHeading}</h2>
+   <ul class="relative z-10 mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-6">
+      {
+         author.about.map((item) => (
+            <li class={`flex flex-col items-center rounded-2xl p-4 text-center md:p-6 ${CARD_STYLE}`}>
+               <span class="flex h-16 w-16 items-center justify-center rounded-full bg-purple_mv md:h-24 md:w-24">
+                  <Image src={item.icon} alt="" width={160} height={160} class="autor-sobre-icono" />
+               </span>
+               <p class="mt-4 text-xs text-gray-700 dark:text-white/80 md:text-base">
+                  <BlogInline text={item.text} />
+               </p>
+            </li>
+         ))
+      }
+   </ul>
+</section>
+
+<style>
+   .autor-sobre-icono {
+      width: 2.75rem;
+      height: 2.75rem;
+   }
+   @media (min-width: 768px) {
+      .autor-sobre-icono {
+         width: 4rem;
+         height: 4rem;
+      }
+   }
+</style>

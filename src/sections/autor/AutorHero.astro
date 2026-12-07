@@ -1,0 +1,121 @@
+---
+// Hero de la landing de autor (/autor/<slug>/). Móvil (wireframe): todo
+// centrado en una columna -- foto, H1, cargo, intro, LinkedIn, highlight y
+// redes. Escritorio: foto a la izquierda, texto alineado a la izquierda.
+// Breadcrumb "Inicio | Blog | <nombre>": /autor/ nunca aparece (brief SEO).
+import { Image } from 'astro:assets';
+import Breadcrumbs from '@components/ui/Breadcrumbs.astro';
+import StarField from '@components/decorative/StarField.astro';
+import BlogInline from '@sections/blog/BlogInline.astro';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+   breadcrumbLabel: string;
+}
+const { author, breadcrumbLabel } = Astro.props;
+
+const SOCIAL_ICONS: Record<string, string> = {
+   facebook: '/img/logo-facebook.webp',
+   instagram: '/img/logo-instagram.webp',
+};
+---
+
+<section class="relative mx-auto w-full max-w-5xl px-4 pt-16 md:pt-8">
+   <StarField id={`autor-hero-${author.slug}`} ambientCount={50} />
+
+   <Breadcrumbs items={[{ label: 'Blog', href: '/blog/' }, { label: breadcrumbLabel }]} />
+
+   <div class="relative z-10 mt-6 flex flex-col items-center gap-8 text-center md:flex-row md:items-center md:gap-14 md:text-left">
+      <Image
+         src={author.photo}
+         alt={author.photoAlt}
+         width={640}
+         height={640}
+         class="autor-hero-foto flex-shrink-0 rounded-full object-cover shadow-card"
+         loading="eager"
+         fetchpriority="high"
+      />
+
+      <div class="flex flex-col items-center md:items-start">
+         <h1 class="text-4xl font-bold leading-tight md:text-6xl">
+            <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
+               {author.h1}
+            </span>
+         </h1>
+         <p class="mt-2 text-lg font-bold text-text_banner md:text-2xl">{author.jobTitle}</p>
+
+         {author.intro && (
+            <p class="mt-4 max-w-xl text-base text-gray-700 dark:text-white/80 md:text-lg">
+               <BlogInline text={author.intro} />
+            </p>
+         )}
+
+         {
+            author.linkedinUrl && (
+               <a
+                  href={author.linkedinUrl}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  title={author.linkedinTitle}
+                  class="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-purple_mv dark:bg-white dark:text-gray-900 dark:hover:bg-purple_mv dark:hover:text-white"
+                  data-cta={`linkedin_${author.slug.replace(/-/g, '_')}`}
+                  data-section-name="hero"
+                  data-destination-type="external"
+               >
+                  <img src="/img/Icono_Linkedin.webp" alt="" width="20" height="20" class="h-5 w-5" aria-hidden="true" />
+                  Consultar perfil profesional en LinkedIn
+               </a>
+            )
+         }
+
+         {author.highlight && <p class="mt-5 text-base text-gray-700 dark:text-white/80">{author.highlight}</p>}
+
+         {
+            author.socialLinks.length > 0 && (
+               <ul class="mt-3 flex gap-3">
+                  {author.socialLinks.map((s) => (
+                     <li>
+                        <a
+                           href={s.url}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label={s.label}
+                           class="flex h-11 w-11 items-center justify-center rounded-full transition hover:-translate-y-0.5"
+                           data-cta={`red_${s.network}_${author.slug.replace(/-/g, '_')}`}
+                           data-section-name="hero"
+                           data-destination-type="external"
+                        >
+                           {SOCIAL_ICONS[s.network] ? (
+                              <img src={SOCIAL_ICONS[s.network]} alt="" width="40" height="40" class="h-10 w-10 rounded-full object-cover" />
+                           ) : (
+                              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-900 text-white dark:bg-white dark:text-gray-900">
+                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M16.37 12.73c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.62-1.7-3.19-1.72-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.74 2.21 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.18-.02 1.93-1.08 2.66-2.14.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM14.17 6.27c.6-.73 1.01-1.75.9-2.77-.87.04-1.92.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.08 1.96-.49 2.57-1.23z" />
+                                 </svg>
+                              </span>
+                           )}
+                        </a>
+                     </li>
+                  ))}
+               </ul>
+            )
+         }
+      </div>
+   </div>
+</section>
+
+<style>
+   /* Tamaño final fijado en CSS con scope (siempre inline): sin esto la foto
+      saldría a 640px hasta que cargue Tailwind (CLS, skill Rendimiento). */
+   .autor-hero-foto {
+      width: 15rem;
+      height: 15rem;
+   }
+   @media (min-width: 768px) {
+      .autor-hero-foto {
+         width: 20rem;
+         height: 20rem;
+      }
+   }
+</style>

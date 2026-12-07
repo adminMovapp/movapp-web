@@ -1,0 +1,114 @@
+---
+// "Artículos escritos por <nombre>" (y, si hay, "revisados por"): lista
+// DINÁMICA desde el blog (@utils/authorArticles.ts), más reciente primero.
+// Cada tarjeta: portada, firma, título (H3), fecha y "Ver noticia" (enlace
+// HTML rastreable, presente en el HTML inicial).
+// Móvil (wireframe): carrusel horizontal con flecha → (scroll-snap; sin JS
+// sigue deslizándose con el dedo, la flecha solo lo adelanta). Escritorio:
+// cuadrícula de 3 columnas.
+import { getImage } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import { BLOG_IMAGES } from '@constants/blogImages.ts';
+import type { AuthorArticle } from '@utils/authorArticles.ts';
+
+interface Props {
+   id: string;
+   heading: string;
+   intro?: string;
+   articles: AuthorArticle[];
+}
+const { id, heading, intro, articles } = Astro.props;
+
+const cards = await Promise.all(
+   articles.map(async (a) => {
+      const source = BLOG_IMAGES[a.slug];
+      const image = source ? await getImage({ src: source, width: 640 }) : null;
+      return { ...a, image: image?.src ?? null };
+   }),
+);
+const trackId = `${id}-track`;
+---
+
+{
+   cards.length > 0 && (
+      <section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
+         <StarField id={`autor-articulos-${id}`} ambientCount={35} />
+         <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">{heading}</h2>
+         {intro && <p class="relative z-10 mt-3 text-sm text-gray-700 dark:text-white/80 md:text-base">{intro}</p>}
+
+         <div class="relative z-10 mt-6 flex items-center gap-2 md:mt-8">
+            <ul
+               id={trackId}
+               class="autor-articulos-track -mx-1 flex flex-1 snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+            >
+               {cards.map((a) => (
+                  <li class="flex w-[72%] flex-shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-purple_mv/25 bg-gradient-to-b from-purple_mv/[0.06] to-transparent shadow-card dark:border-white/10 dark:from-purple_mv/[0.1] dark:to-black/30 md:w-auto">
+                     {a.image ? (
+                        <img src={a.image} alt={a.title} width="640" height="400" class="aspect-[16/10] w-full object-cover" loading="lazy" />
+                     ) : (
+                        <div class="aspect-[16/10] w-full bg-purple_mv/10 dark:bg-white/5" aria-hidden="true" />
+                     )}
+                     <div class="flex flex-1 flex-col p-4">
+                        <p class="text-xs text-gray-500 dark:text-white/60">{a.author}</p>
+                        <h3 class="mt-2 text-base font-bold leading-snug text-gray-900 dark:text-white">{a.title}</h3>
+                        {a.displayDate && (
+                           <p class="mt-2 text-xs text-gray-500 dark:text-white/60">
+                              <time datetime={a.isoDate}>{a.displayDate}</time>
+                           </p>
+                        )}
+                        <a
+                           href={a.path}
+                           class="mt-auto inline-flex min-h-[44px] items-end pt-3 text-sm font-bold text-text_banner underline-offset-2 hover:underline"
+                           aria-label={`Ver noticia: ${a.title}`}
+                           data-section-name="articulos_autor"
+                           data-destination-type="internal_page"
+                           data-ga-event="select_content"
+                           data-content-type="blog_article"
+                           data-item-id={a.slug}
+                        >
+                           Ver noticia
+                        </a>
+                     </div>
+                  </li>
+               ))}
+            </ul>
+            {cards.length > 1 && (
+               <button
+                  type="button"
+                  class="autor-articulos-next flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-gray-900 dark:text-white md:hidden"
+                  aria-label="Ver más artículos"
+                  aria-controls={trackId}
+                  data-track={trackId}
+               >
+                  <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+               </button>
+            )}
+         </div>
+      </section>
+   )
+}
+
+<style>
+   .autor-articulos-track {
+      scrollbar-width: none;
+   }
+   .autor-articulos-track::-webkit-scrollbar {
+      display: none;
+   }
+</style>
+
+<script>
+   // Flecha del carrusel móvil: avanza una tarjeta; al final vuelve al inicio.
+   document.querySelectorAll<HTMLButtonElement>('.autor-articulos-next').forEach((btn) => {
+      const track = document.getElementById(btn.dataset.track ?? '');
+      if (!track) return;
+      btn.addEventListener('click', () => {
+         const card = track.querySelector('li');
+         const step = card ? card.getBoundingClientRect().width + 16 : track.clientWidth;
+         const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+         track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: 'smooth' });
+      });
+   });
+</script>

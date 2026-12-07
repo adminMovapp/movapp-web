@@ -1,0 +1,28 @@
+---
+// "Su labor en MOVAPP": tarjeta con párrafos (negritas en morado).
+import StarField from '@components/decorative/StarField.astro';
+import BlogInline from '@sections/blog/BlogInline.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+}
+const { author } = Astro.props;
+---
+
+<section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
+   <StarField id={`autor-labor-${author.slug}`} ambientCount={30} />
+   <div class={`relative z-10 rounded-3xl p-6 md:p-10 ${CARD_STYLE}`}>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">{author.workHeading}</h2>
+      <div class="mt-5 space-y-4 text-sm text-gray-700 dark:text-white/80 md:text-base">
+         {
+            author.work.map((p) => (
+               <p>
+                  <BlogInline text={p} />
+               </p>
+            ))
+         }
+      </div>
+   </div>
+</section>

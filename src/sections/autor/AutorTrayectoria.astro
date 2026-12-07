@@ -1,0 +1,37 @@
+---
+// "Trayectoria profesional": imagen redondeada + texto debajo. Móvil
+// (wireframe): 2 columnas, la tercera baja sola a la izquierda. Escritorio: 3.
+import { Image } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import BlogInline from '@sections/blog/BlogInline.astro';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+}
+const { author } = Astro.props;
+---
+
+<section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
+   <StarField id={`autor-trayectoria-${author.slug}`} ambientCount={35} />
+   <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">Trayectoria profesional</h2>
+   <ul class="relative z-10 mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-8 md:grid-cols-3 md:gap-6">
+      {
+         author.career.map((item) => (
+            <li class="flex flex-col">
+               <Image
+                  src={item.image}
+                  alt={item.alt}
+                  widths={[360, 720]}
+                  sizes="(min-width: 1024px) 320px, 50vw"
+                  class="aspect-[353/241] w-full rounded-3xl object-cover"
+                  loading="lazy"
+               />
+               <p class="mt-4 text-center text-xs text-gray-700 dark:text-white/80 md:text-base">
+                  <BlogInline text={item.text} />
+               </p>
+            </li>
+         ))
+      }
+   </ul>
+</section>
