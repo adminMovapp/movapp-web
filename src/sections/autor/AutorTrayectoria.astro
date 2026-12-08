@@ -10,12 +10,14 @@ interface Props {
    author: AuthorProfile;
 }
 const { author } = Astro.props;
+// Con 2 tarjetas, 2 columnas en escritorio (clases completas para Tailwind).
+const mdCols = author.career.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
 ---
 
 <section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
    <StarField id={`autor-trayectoria-${author.slug}`} ambientCount={35} />
    <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">Trayectoria profesional</h2>
-   <ul class="relative z-10 mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-8 md:grid-cols-3 md:gap-6">
+   <ul class={`relative z-10 mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-8 md:gap-6 ${mdCols}`}>
       {
          author.career.map((item) => (
             <li class="flex flex-col">

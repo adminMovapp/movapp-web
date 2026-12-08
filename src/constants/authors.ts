@@ -33,8 +33,13 @@ export interface AuthorProfile {
    aliases?: string[];
    // Nombre con el que firma (con grado: "Mtra. Dalia Balderas"). Sin esto, `name`.
    signatureName?: string;
-   // Cargo: subtítulo del hero, firma de los artículos y Person.jobTitle.
+   // Cargo corto: firma de los artículos y tarjetas ("CPO de MOVAPP").
    jobTitle: string;
+   // Cargo completo del hero y Person.jobTitle ("Chief Psychology Officer
+   // (CPO) de MOVAPP"). Sin esto, `jobTitle`.
+   heroJobTitle?: string;
+   // Grado sobre el H1 ("Mtra."), fuera del H1. También Person.honorificPrefix.
+   honorificPrefix?: string;
 
    // --- SEO (tabla "Metadatos y Open Graph de autores") ---
    metaTitle: string;
@@ -58,19 +63,33 @@ export interface AuthorProfile {
    linkedinTitle?: string;
    // Línea bajo el botón ("Fundó MOVAPP en 2021"). Opcional.
    highlight?: string;
+   // Franja bajo el hero ("15 años de experiencia | Cédula…"). Admite **negrita**.
+   highlightBar?: string;
    socialLinks: { network: 'facebook' | 'instagram' | 'apple'; label: string; url: string }[];
    // "Sobre <nombre>": tarjetas con ícono y texto (admite **negrita**).
    aboutHeading: string;
    about: { icon: ImageMetadata; text: string }[];
+   // "Formación académica y credenciales profesionales": tarjetas con
+   // etiqueta (tipo), título y detalle opcional. `wide` = ocupa la fila
+   // completa en escritorio.
+   credentialsHeading?: string;
+   credentials?: { kind: string; title: string; detail?: string; wide?: boolean }[];
    // "Trayectoria profesional": imagen + texto (admite **negrita**).
    career: { image: ImageMetadata; alt: string; text: string }[];
    // "Áreas de experiencia" (también Person.knowsAbout).
    expertise: string[];
-   // "Participaciones y referencias externas". `url` vacío = tarjeta sin enlace.
-   mentions: { source: string; kind: string; title: string; url: string }[];
+   // Acomodo móvil de las áreas: 'grid' (2 columnas, default) o 'wrap'.
+   expertiseLayout?: 'grid' | 'wrap';
+   // "Participaciones y referencias externas": tarjetas solo informativas, sin enlace.
+   mentions: { source: string; kind: string; title: string }[];
    // "Su labor en MOVAPP": párrafos (admiten **negrita**).
    workHeading: string;
    work: string[];
+   // Opcionales de la labor: tarjetas con ícono (responsabilidades), párrafos
+   // posteriores y nota/aviso final en una franja.
+   workItems?: { icon: ImageMetadata; text: string }[];
+   workAfter?: string[];
+   workNote?: string;
    // "Artículos escritos por…": encabezado e intro. La lista es dinámica.
    articlesHeading: string;
    articlesIntro: string;
@@ -78,6 +97,29 @@ export interface AuthorProfile {
    reviewedHeading?: string;
    // Tarjetas de firma de otros perfiles al final de la landing (slugs).
    relatedAuthors: string[];
+
+   // --- Schema Person (documento "Schema JSON-LD" de cada landing) ---
+   // Lo que el documento fija y no sale del copy visible. El resto del
+   // Person (name, honorificPrefix, url, image, worksFor) y los hasPart del
+   // ProfilePage se arman solos.
+   schema: AuthorSchema;
+}
+
+export interface AuthorSchema {
+   alternateName?: string;
+   // Sin esto: heroJobTitle ?? jobTitle.
+   jobTitle?: string;
+   description: string;
+   knowsAbout: string[];
+   alumniOf?: string[];
+   credentials?: {
+      category: string;
+      name: string;
+      identifier?: string;
+      recognizedBy?: { type: string; name: string };
+   }[];
+   // Perfiles externos. El LinkedIn (`linkedinUrl`) entra primero solo.
+   sameAs: string[];
 }
 
 export const AUTHORS: AuthorProfile[] = [ERIK_MANN, DALIA_BALDERAS];
@@ -110,6 +152,9 @@ export function findAuthorByName(name: string): AuthorProfile | undefined {
 }
 
 export const authorPath = (slug: string) => `/autor/${slug}/`;
+
+// jobTitle del Person: el mismo en la landing y en los artículos (mismo @id).
+export const personJobTitle = (a: AuthorProfile) => a.schema.jobTitle ?? a.heroJobTitle ?? a.jobTitle;
 
 // Enlace al perfil solo si está publicado (nunca un enlace a un 404).
 export function authorHref(author: AuthorProfile | undefined): string | undefined {

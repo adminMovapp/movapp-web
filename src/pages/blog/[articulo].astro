@@ -28,7 +28,7 @@ import BlogRelatedArticles from '@sections/blog/BlogRelatedArticles.astro';
 import BlogArticleCTA from '@sections/blog/BlogArticleCTA.astro';
 import { BLOG_ARTICLES, stripInline } from '@constants/blogArticles.ts';
 import { BLOG_IMAGES } from '@constants/blogImages.ts';
-import { authorHref, getAuthor, type AuthorProfile } from '@constants/authors.ts';
+import { authorHref, getAuthor, personJobTitle, type AuthorProfile } from '@constants/authors.ts';
 import { getSiteConfig } from '@utils/config.jsx';
 import { generateBlogPostingSchema, generateBreadcrumbSchema, generateFAQSchema } from '@utils/schema.js';
 
@@ -80,7 +80,7 @@ const articlePath = `/blog/${article.slug}/`;
 const profilesOf = (slugs: string[] = []) => slugs.map(getAuthor).filter((a): a is AuthorProfile => Boolean(a));
 const authorProfiles = profilesOf(article.authors);
 const reviewerProfiles = profilesOf(article.reviewers);
-const schemaPerson = (a: AuthorProfile) => ({ name: a.name, jobTitle: a.jobTitle, path: authorHref(a) });
+const schemaPerson = (a: AuthorProfile) => ({ name: a.name, jobTitle: personJobTitle(a), path: authorHref(a) });
 const articleSchema = [
    generateBlogPostingSchema(
       {

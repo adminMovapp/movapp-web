@@ -3,9 +3,10 @@
 // DINÁMICA desde el blog (@utils/authorArticles.ts), más reciente primero.
 // Cada tarjeta: portada, firma, título (H3), fecha y "Ver noticia" (enlace
 // HTML rastreable, presente en el HTML inicial).
-// Móvil (wireframe): carrusel horizontal con flecha → (scroll-snap; sin JS
-// sigue deslizándose con el dedo, la flecha solo lo adelanta). Escritorio:
-// cuadrícula de 3 columnas.
+// Carrusel horizontal con flecha → (scroll-snap; sin JS sigue deslizándose,
+// la flecha solo lo adelanta). Móvil (wireframe): ~1.4 tarjetas visibles.
+// Escritorio (a pedido, 2026-12-07): 3 visibles; la flecha aparece solo si
+// hay más de 3.
 import { getImage } from 'astro:assets';
 import StarField from '@components/decorative/StarField.astro';
 import { BLOG_IMAGES } from '@constants/blogImages.ts';
@@ -39,10 +40,10 @@ const trackId = `${id}-track`;
          <div class="relative z-10 mt-6 flex items-center gap-2 md:mt-8">
             <ul
                id={trackId}
-               class="autor-articulos-track -mx-1 flex flex-1 snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+               class="autor-articulos-track -mx-1 flex flex-1 snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 md:gap-6"
             >
                {cards.map((a) => (
-                  <li class="flex w-[72%] flex-shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-purple_mv/25 bg-gradient-to-b from-purple_mv/[0.06] to-transparent shadow-card dark:border-white/10 dark:from-purple_mv/[0.1] dark:to-black/30 md:w-auto">
+                  <li class="flex w-[72%] flex-shrink-0 snap-start flex-col md:w-[calc((100%-3rem)/3)] overflow-hidden rounded-2xl border border-purple_mv/25 bg-gradient-to-b from-purple_mv/[0.06] to-transparent shadow-card dark:border-white/10 dark:from-purple_mv/[0.1] dark:to-black/30">
                      {a.image ? (
                         <img src={a.image} alt={a.title} width="640" height="400" class="aspect-[16/10] w-full object-cover" loading="lazy" />
                      ) : (
@@ -75,7 +76,7 @@ const trackId = `${id}-track`;
             {cards.length > 1 && (
                <button
                   type="button"
-                  class="autor-articulos-next flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-gray-900 dark:text-white md:hidden"
+                  class={`autor-articulos-next flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-gray-900 dark:text-white ${cards.length > 3 ? '' : 'md:hidden'}`}
                   aria-label="Ver más artículos"
                   aria-controls={trackId}
                   data-track={trackId}
@@ -106,7 +107,8 @@ const trackId = `${id}-track`;
       if (!track) return;
       btn.addEventListener('click', () => {
          const card = track.querySelector('li');
-         const step = card ? card.getBoundingClientRect().width + 16 : track.clientWidth;
+         const gap = parseFloat(getComputedStyle(track).columnGap) || 16;
+         const step = card ? card.getBoundingClientRect().width + gap : track.clientWidth;
          const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
          track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: 'smooth' });
       });

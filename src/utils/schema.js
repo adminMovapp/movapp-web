@@ -306,19 +306,23 @@ export function generateWebPageSchema(
    BreadcrumbList: items = [{ name, path }]; "Inicio" se agrega solo. Con
    `id` (la ruta de la página) el nodo lleva @id <url>#breadcrumb.
 */
-export function generateBreadcrumbSchema(items = [], request = null, { id } = {}) {
+// lastWithoutUrl (landings /autor/, 2026-12-07): el último elemento (la
+// página actual) sin "item", como en los documentos de schema de autores.
+export function generateBreadcrumbSchema(items = [], request = null, { id, lastWithoutUrl = false } = {}) {
    const cfg = getSiteConfig(request);
    const trail = [{ name: 'Inicio', path: '/' }, ...items];
    return prune({
       '@context': CONTEXT,
       '@type': 'BreadcrumbList',
       '@id': id ? nodeId(id, 'breadcrumb', cfg) : undefined,
-      itemListElement: trail.map((item, i) => ({
-         '@type': 'ListItem',
-         position: i + 1,
-         name: item.name,
-         item: abs(item.path, cfg),
-      })),
+      itemListElement: trail.map((item, i) =>
+         prune({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: item.name,
+            item: lastWithoutUrl && i === trail.length - 1 ? undefined : abs(item.path, cfg),
+         }),
+      ),
    });
 }
 
@@ -373,76 +377,80 @@ export function parseSpanishDate(text) {
 }
 
 /*
-   Person de un autor del blog (2026-12-06, landings /autor/<slug>/). El @id
-   es "<perfil>#persona": el ProfilePage lo declara completo (mainEntity) y
-   cada BlogPosting lo referencia con ese mismo @id. Un autor sin perfil
-   publicado (sin `path`) sale como Person con solo el nombre.
+   Person de un autor del blog (landings /autor/<slug>/, documentos "Schema
+   JSON-LD" de cada perfil, 2026-12-07). El @id es "<perfil>#person": el
+   ProfilePage lo declara completo (mainEntity) y cada BlogPosting lo
+   referencia con ese mismo @id. Un autor sin perfil publicado (sin `path`)
+   sale como Person con solo el nombre.
 */
 function personRef({ name, path, jobTitle }, cfg) {
    if (!path) return prune({ '@type': 'Person', name, jobTitle });
-   return prune({ '@type': 'Person', '@id': nodeId(path, 'persona', cfg), name, url: abs(path, cfg), jobTitle });
+   return prune({ '@type': 'Person', '@id': nodeId(path, 'person', cfg), name, url: abs(path, cfg), jobTitle });
 }
 
 /*
-   ProfilePage de un autor: ProfilePage (mainEntity → Person) +
-   BreadcrumbList + Person completo + un BlogPosting mínimo por artículo
-   escrito o revisado que la landing LISTA visiblemente (mismo @id
-   "<artículo>#articulo" que emite la página del artículo, con author o
-   reviewedBy apuntando al Person). Solo datos visibles en la landing.
+   ProfilePage de un autor, con la estructura de los documentos "Schema
+   JSON-LD" (2026-12-07): ProfilePage (#profile) + Person (#person) +
+   BreadcrumbList (#breadcrumb, último elemento sin URL).
+   La relación con el blog va en ProfilePage.hasPart: el @id "#article" de
+   cada artículo escrito o revisado que la landing lista (el BlogPosting
+   completo lo declara la página del artículo, con author/reviewedBy
+   apuntando a este mismo Person).
 
-   person: { name, jobTitle, description, image, sameAs[], knowsAbout[] }
-   articles: { written: [{ path, title, isoDate }], reviewed: [...] }
+   person: { name, alternateName, honorificPrefix, image, jobTitle,
+             description, knowsAbout[], alumniOf[], credentials[], sameAs[] }
+   articles: { written: [{ path }], reviewed: [{ path }] }
 */
 export function generateProfilePageGraph(
-   { path, name, description, breadcrumb, person, image, articles = { written: [], reviewed: [] } },
+   { path, name, breadcrumb, person, articles = { written: [], reviewed: [] } },
    request = null,
 ) {
    const cfg = getSiteConfig(request);
-   const personId = nodeId(path, 'persona', cfg);
-   const articleNode = (a, role) =>
-      prune({
-         '@type': 'BlogPosting',
-         '@id': `${abs(a.path, cfg)}#articulo`,
-         headline: a.title,
-         url: abs(a.path, cfg),
-         datePublished: a.isoDate || undefined,
-         author: role === 'author' ? { '@id': personId } : undefined,
-         mainEntityOfPage:
-            role === 'reviewer' ? { '@type': 'WebPage', '@id': abs(a.path, cfg), reviewedBy: { '@id': personId } } : undefined,
-      });
+   const personId = nodeId(path, 'person', cfg);
+   const articlePaths = [...new Set([...articles.written, ...articles.reviewed].map((a) => a.path))];
    return generateGraph([
       prune({
          '@context': CONTEXT,
          '@type': 'ProfilePage',
-         '@id': nodeId(path, 'webpage', cfg),
+         '@id': nodeId(path, 'profile', cfg),
          url: abs(path, cfg),
          name,
-         description,
          inLanguage: cfg.site.language,
          isPartOf: ref('/', 'website', cfg),
-         publisher: ref('/', 'organization', cfg),
          breadcrumb: ref(path, 'breadcrumb', cfg),
-         primaryImageOfPage: image ? { '@type': 'ImageObject', url: image } : undefined,
          mainEntity: { '@id': personId },
+         hasPart: articlePaths.length ? articlePaths.map((p) => ({ '@id': nodeId(p, 'article', cfg) })) : undefined,
       }),
-      generateBreadcrumbSchema(breadcrumb, request, { id: path }),
       prune({
          '@context': CONTEXT,
          '@type': 'Person',
          '@id': personId,
          name: person.name,
          alternateName: person.alternateName,
+         honorificPrefix: person.honorificPrefix,
          url: abs(path, cfg),
          image: person.image,
          jobTitle: person.jobTitle,
          description: person.description,
          worksFor: ref('/', 'organization', cfg),
          knowsAbout: person.knowsAbout?.length ? person.knowsAbout : undefined,
+         alumniOf: person.alumniOf?.length
+            ? person.alumniOf.map((n) => ({ '@type': 'CollegeOrUniversity', name: n }))
+            : undefined,
+         hasCredential: person.credentials?.length
+            ? person.credentials.map((c) =>
+                 prune({
+                    '@type': 'EducationalOccupationalCredential',
+                    credentialCategory: c.category,
+                    name: c.name,
+                    identifier: c.identifier,
+                    recognizedBy: c.recognizedBy ? { '@type': c.recognizedBy.type, name: c.recognizedBy.name } : undefined,
+                 }),
+              )
+            : undefined,
          sameAs: person.sameAs?.length ? person.sameAs : undefined,
-         mainEntityOfPage: { '@id': nodeId(path, 'webpage', cfg) },
       }),
-      ...articles.written.map((a) => articleNode(a, 'author')),
-      ...articles.reviewed.map((a) => articleNode(a, 'reviewer')),
+      generateBreadcrumbSchema(breadcrumb, request, { id: path, lastWithoutUrl: true }),
    ]);
 }
 
@@ -480,7 +488,7 @@ export function generateBlogPostingSchema(
       // NewsArticle para comunicados (2026-11-23, ficha del EC3 Cyber
       // Innovation Forum), BlogPosting para el resto.
       '@type': type,
-      '@id': `${abs(path, cfg)}#articulo`,
+      '@id': nodeId(path, 'article', cfg),
       headline,
       description,
       url: abs(path, cfg),

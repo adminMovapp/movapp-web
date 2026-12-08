@@ -3,6 +3,7 @@
 // en @constants/blogArticles.ts --, así que publicar un artículo con la
 // firma de un autor lo suma a su perfil sin tocar nada más.
 import { BLOG_ARTICLES, type BlogArticle } from '@constants/blogArticles.ts';
+import { getAuthor } from '@constants/authors.ts';
 import { parseSpanishDate } from '@utils/schema.js';
 
 export interface AuthorArticle {
@@ -13,7 +14,8 @@ export interface AuthorArticle {
    isoDate: string;
    // "18 de noviembre de 2026" (formato de las tarjetas del wireframe).
    displayDate: string;
-   // Firma visible de la tarjeta (el "author" de la ficha).
+   // Firma visible de la tarjeta: la del perfil ("Mtra. Dalia Balderas"),
+   // o el "author" de la ficha si no tiene perfil.
    author: string;
 }
 
@@ -30,6 +32,11 @@ function longDate(iso: string): string {
    );
 }
 
+function firma(article: BlogArticle): string {
+   const profile = article.authors?.[0] ? getAuthor(article.authors[0]) : undefined;
+   return profile ? (profile.signatureName ?? profile.name) : article.author;
+}
+
 function toCard(article: BlogArticle): AuthorArticle {
    const isoDate = isoOf(article);
    return {
@@ -38,7 +45,7 @@ function toCard(article: BlogArticle): AuthorArticle {
       title: article.title,
       isoDate,
       displayDate: longDate(isoDate),
-      author: article.author,
+      author: firma(article),
    };
 }
 

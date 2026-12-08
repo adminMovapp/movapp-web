@@ -9,12 +9,13 @@
 //   - 200, indexable, canonical autorreferente (Layout), en el sitemap
 //     (sitemapRoutes.ts) automáticamente.
 //   - Meta title, meta description, H1, OG y Twitter/X propios del perfil.
-//   - ProfilePage + Person (+ BlogPosting de cada artículo listado) en el
+//   - ProfilePage (hasPart -> artículos) + Person + BreadcrumbList en el
 //     HTML inicial: prerender, nada sale de una isla de React.
 import { getImage } from 'astro:assets';
 import Layout from '@layouts/Layout.astro';
 import AutorHero from '@sections/autor/AutorHero.astro';
 import AutorSobre from '@sections/autor/AutorSobre.astro';
+import AutorFormacion from '@sections/autor/AutorFormacion.astro';
 import AutorTrayectoria from '@sections/autor/AutorTrayectoria.astro';
 import AutorAreas from '@sections/autor/AutorAreas.astro';
 import AutorParticipaciones from '@sections/autor/AutorParticipaciones.astro';
@@ -22,7 +23,7 @@ import AutorLabor from '@sections/autor/AutorLabor.astro';
 import AutorArticulos from '@sections/autor/AutorArticulos.astro';
 import AutorCTA from '@sections/autor/AutorCTA.astro';
 import AuthorSignature from '@components/ui/AuthorSignature.astro';
-import { ACTIVE_AUTHORS, authorPath, getAuthor, type AuthorProfile } from '@constants/authors.ts';
+import { ACTIVE_AUTHORS, authorPath, getAuthor, personJobTitle, type AuthorProfile } from '@constants/authors.ts';
 import { getAuthorArticles } from '@utils/authorArticles.ts';
 import { getSiteConfig } from '@utils/config.jsx';
 import { generateProfilePageGraph } from '@utils/schema.js';
@@ -47,26 +48,30 @@ const photoUrl = absolute((await getImage({ src: author.photo, width: 800, heigh
 
 const articles = getAuthorArticles(author.slug);
 const relatedAuthors = author.relatedAuthors.map(getAuthor).filter((a): a is AuthorProfile => Boolean(a));
-const breadcrumbLabel = author.signatureName ?? author.name;
+// Breadcrumb con el nombre completo (wireframes: "Dalia Guadalupe Balderas López").
+const breadcrumbLabel = author.name;
 
+// Estructura y datos del documento "Schema JSON-LD" de cada perfil
+// (author.schema); nombre, url, foto y artículos salen de la landing.
 const schema = generateProfilePageGraph(
    {
       path,
       name: author.metaTitle,
-      description: author.metaDescription,
       breadcrumb: [
          { name: 'Blog', path: '/blog/' },
          { name: breadcrumbLabel, path },
       ],
-      image: photoUrl,
       person: {
          name: author.name,
-         alternateName: author.signatureName,
-         jobTitle: author.jobTitle,
-         description: author.ogDescription,
+         alternateName: author.schema.alternateName,
+         honorificPrefix: author.honorificPrefix,
          image: photoUrl,
-         knowsAbout: author.expertise,
-         sameAs: [author.linkedinUrl].filter(Boolean),
+         jobTitle: personJobTitle(author),
+         description: author.schema.description,
+         knowsAbout: author.schema.knowsAbout,
+         alumniOf: author.schema.alumniOf,
+         credentials: author.schema.credentials,
+         sameAs: [...new Set([author.linkedinUrl, ...author.schema.sameAs].filter(Boolean))],
       },
       articles,
    },
@@ -87,6 +92,7 @@ const schema = generateProfilePageGraph(
 >
    <AutorHero author={author} breadcrumbLabel={breadcrumbLabel} />
    {author.about.length > 0 && <AutorSobre author={author} />}
+   {(author.credentials?.length ?? 0) > 0 && <AutorFormacion author={author} />}
    {author.career.length > 0 && <AutorTrayectoria author={author} />}
    {author.expertise.length > 0 && <AutorAreas author={author} />}
    {author.mentions.length > 0 && <AutorParticipaciones author={author} />}

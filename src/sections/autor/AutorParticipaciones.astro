@@ -1,16 +1,14 @@
 ---
-// "Participaciones y referencias externas": una tarjeta por mención (medio ·
-// tipo + título). Con url, la tarjeta es un enlace rastreable; sin url, solo
-// texto (se completan al recibir las URLs reales).
+// "Participaciones y referencias externas": una tarjeta informativa por
+// mención (medio · tipo + título), sin enlace (decisión 2026-12-08).
 import StarField from '@components/decorative/StarField.astro';
-import { CARD_STYLE, CARD_HOVER } from '@constants/cardStyles';
+import { CARD_STYLE } from '@constants/cardStyles';
 import type { AuthorProfile } from '@constants/authors.ts';
 
 interface Props {
    author: AuthorProfile;
 }
 const { author } = Astro.props;
-const isExternal = (url: string) => /^https?:\/\//.test(url);
 ---
 
 <section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
@@ -18,34 +16,14 @@ const isExternal = (url: string) => /^https?:\/\//.test(url);
    <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">Participaciones y referencias externas</h2>
    <ul class="relative z-10 mt-6 space-y-4 md:mt-8">
       {
-         author.mentions.map((m) => {
-            const body = (
-               <>
-                  <p class="text-xs text-gray-500 dark:text-white/60">
-                     {m.source} · {m.kind}
-                  </p>
-                  <h3 class="mt-2 text-base font-bold text-gray-900 dark:text-white md:text-lg">{m.title}</h3>
-               </>
-            );
-            return (
-               <li>
-                  {m.url ? (
-                     <a
-                        href={m.url}
-                        class={`block rounded-2xl p-5 ${CARD_STYLE} ${CARD_HOVER}`}
-                        target={isExternal(m.url) ? '_blank' : undefined}
-                        rel={isExternal(m.url) ? 'noopener' : undefined}
-                        data-section-name="participaciones"
-                        data-destination-type={isExternal(m.url) ? 'external' : 'internal_page'}
-                     >
-                        {body}
-                     </a>
-                  ) : (
-                     <div class={`rounded-2xl p-5 ${CARD_STYLE}`}>{body}</div>
-                  )}
-               </li>
-            );
-         })
+         author.mentions.map((m) => (
+            <li class={`rounded-2xl p-5 ${CARD_STYLE}`}>
+               <p class="text-xs text-gray-500 dark:text-white/60">
+                  {m.source} · {m.kind}
+               </p>
+               <h3 class="mt-2 text-base font-bold text-gray-900 dark:text-white md:text-lg">{m.title}</h3>
+            </li>
+         ))
       }
    </ul>
 </section>

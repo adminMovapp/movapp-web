@@ -4,10 +4,10 @@
 // Áreas de experiencia: el wireframe de móvil repetía "Prevención de riesgos
 // de apps montadeudas" y omitía "Fraudes mediante aplicaciones de préstamos";
 // se usan las 5 del de escritorio.
-// URLs de redes/LinkedIn/medios: provisionales, las de MOVAPP, hasta recibir
-// las personales de Erik (a pedido, 2026-12-06).
+// Redes: las personales de Erik, las mismas del sameAs del documento
+// "Schema JSON-LD · /autor/erik-mann/" (2026-12-07). "Participaciones":
+// tarjetas solo informativas, sin enlace (2026-12-08).
 import type { AuthorProfile } from '@constants/authors.ts';
-import { URLS_SOCIAL } from '@constants/author-profiles/shared.ts';
 import Photo from '@assets/erik/Foto_Perfil_Erik_Mann.png';
 import OgImage from '@assets/erik/OG_Erik_Mann.jpg';
 import IconMovapp from '@assets/erik/Icono_Movapp.png';
@@ -16,6 +16,12 @@ import IconPodcast from '@assets/erik/Icono_Podcast.png';
 import Career01 from '@assets/erik/Trayectoria_Erik_01.png';
 import Career02 from '@assets/erik/Trayectoria_Erik_02.png';
 import Career03 from '@assets/erik/Trayectoria_Erik_03.png';
+
+const REDES = {
+   facebook: 'https://www.facebook.com/erikmanndp/',
+   instagram: 'https://www.instagram.com/erikmanndp/',
+   podcast: 'https://podcasts.apple.com/us/podcast/erik-mann/id1579874997',
+};
 
 export const ERIK_MANN: AuthorProfile = {
    slug: 'erik-mann',
@@ -41,9 +47,9 @@ export const ERIK_MANN: AuthorProfile = {
    linkedinTitle: 'Erik Mann - Movapp | LinkedIn',
    highlight: 'Fundó MOVAPP en 2021',
    socialLinks: [
-      { network: 'facebook', label: 'Facebook', url: URLS_SOCIAL.facebook },
-      { network: 'instagram', label: 'Instagram', url: URLS_SOCIAL.instagram },
-      { network: 'apple', label: 'Apple', url: URLS_SOCIAL.apple },
+      { network: 'facebook', label: 'Facebook de Erik Mann', url: REDES.facebook },
+      { network: 'instagram', label: 'Instagram de Erik Mann', url: REDES.instagram },
+      { network: 'apple', label: 'Podcast de Erik Mann en Apple Podcasts', url: REDES.podcast },
    ],
 
    aboutHeading: 'Sobre Erik Mann',
@@ -93,20 +99,17 @@ export const ERIK_MANN: AuthorProfile = {
          source: 'Vanguardia',
          kind: 'Entrevistado',
          title: 'Así es como los ‘montadeudas’ acceden a teléfonos celulares para luego extorsionarte',
-         url: '',
       },
-      { source: 'Crónica Puebla', kind: 'Entrevistado', title: 'Abusan montadeudas desde crisis por COVID-19', url: '' },
+      { source: 'Crónica Puebla', kind: 'Entrevistado', title: 'Abusan montadeudas desde crisis por COVID-19' },
       {
          source: 'Sala de prensa de MOVAPP',
          kind: 'Televisión y radio',
          title: 'Entrevistas con Denise Maerker, un noticiero de Chile y Radio IMPO',
-         url: '/prensa/',
       },
       {
          source: 'Apple Podcasts',
          kind: 'Podcast propio',
          title: 'Erik Mann, podcast sobre montadeudas y delitos digitales',
-         url: '',
       },
    ],
 
@@ -122,4 +125,18 @@ export const ERIK_MANN: AuthorProfile = {
    reviewedHeading: 'Artículos revisados por Erik Mann',
 
    relatedAuthors: ['dalia-balderas'],
+
+   // Documento "Schema JSON-LD · /autor/erik-mann/" (2026-12-07).
+   schema: {
+      description: 'Fundador de MOVAPP y creador de El Hack. Divulgador sobre montadeudas, extorsión digital y prevención de fraudes.',
+      knowsAbout: [
+         'Aplicaciones montadeudas',
+         'Fraudes con aplicaciones de préstamos',
+         'Extorsión digital',
+         'Acoso digital',
+         'Protección de datos personales',
+      ],
+      // Orden del documento (el LinkedIn entra primero solo).
+      sameAs: [REDES.instagram, REDES.facebook, REDES.podcast],
+   },
 };
