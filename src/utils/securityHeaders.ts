@@ -41,6 +41,8 @@
 //    como background-image, por eso también va en img-src.
 //  - player.vimeo.com / i.vimeocdn.com: iframe y posters de /prensa
 //    (PrensaBroadcast.astro).
+//  - tracker.metricool.com: be.js (MetricoolTracker.astro) y su beacon
+//    de imagen /c3po.jpg, por eso va en script-src e img-src.
 //  - apiOrigin: PUBLIC_API_LINK, fetch desde el navegador (src/api/api.jsx,
 //    success.astro). Cambia por entorno, por eso es parámetro.
 //  - ws:/wss: solo en `astro dev` (HMR de Vite).
@@ -94,6 +96,7 @@ export function cspDirectives({ apiOrigin, dev = false }: SecurityHeaderOptions 
          'https://connect.facebook.net',
          'https://js.stripe.com',
          'https://*.js.stripe.com',
+         'https://tracker.metricool.com',
       ],
       'style-src': [SELF, "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
       'img-src': [
@@ -108,6 +111,7 @@ export function cspDirectives({ apiOrigin, dev = false }: SecurityHeaderOptions 
          'https://*.analytics.google.com',
          'https://*.googletagmanager.com',
          'https://*.stripe.com',
+         'https://tracker.metricool.com',
       ],
       'connect-src': [
          SELF,
