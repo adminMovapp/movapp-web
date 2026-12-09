@@ -5,7 +5,7 @@
 // Breadcrumb "Inicio | Blog | <nombre>": /autor/ nunca aparece (brief SEO).
 import { Image } from 'astro:assets';
 import Breadcrumbs from '@components/ui/Breadcrumbs.astro';
-import StarField from '@components/decorative/StarField.astro';
+import NeonGlyphs from '@components/decorative/NeonGlyphs.astro';
 import BlogInline from '@sections/blog/BlogInline.astro';
 import { CARD_STYLE } from '@constants/cardStyles';
 import type { AuthorProfile } from '@constants/authors.ts';
@@ -23,7 +23,9 @@ const SOCIAL_ICONS: Record<string, string> = {
 ---
 
 <section class="relative mx-auto w-full max-w-5xl px-4 pt-16 md:pt-8">
-   <StarField id={`autor-hero-${author.slug}`} ambientCount={50} />
+   {/* Fondo propio de la plantilla de autor (no el StarField del resto del
+        sitio): campo 3D de glifos neón, ver NeonGlyphs.astro. */}
+   <NeonGlyphs id={`autor-hero-${author.slug}`} />
 
    <Breadcrumbs items={[{ label: 'Blog', href: '/blog/' }, { label: breadcrumbLabel }]} />
 
@@ -38,20 +40,24 @@ const SOCIAL_ICONS: Record<string, string> = {
          fetchpriority="high"
       />
 
-      <div class="flex flex-col items-center md:items-start">
-         {author.honorificPrefix && <p class="text-lg font-bold text-gray-900 dark:text-white md:text-xl">{author.honorificPrefix}</p>}
-         <h1 class="text-4xl font-bold leading-tight md:text-6xl">
-            <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
-               {author.h1}
-            </span>
-         </h1>
-         <p class="mt-2 text-lg text-text_banner md:text-2xl"><strong class="font-bold">{author.heroJobTitle ?? author.jobTitle}</strong></p>
+      <div class="flex w-full flex-col items-center md:items-start" data-neon-quiet>
+         {/* Card estándar del sitio (CARD_STYLE): separa el texto del fondo
+              animado de glifos para que no se pierda ni canse la vista. */}
+         <div class={`w-full rounded-3xl px-5 py-6 md:px-8 md:py-8 ${CARD_STYLE}`}>
+            {author.honorificPrefix && <p class="text-lg font-bold text-gray-900 dark:text-white md:text-xl">{author.honorificPrefix}</p>}
+            <h1 class="text-4xl font-bold leading-tight md:text-6xl">
+               <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
+                  {author.h1}
+               </span>
+            </h1>
+            <p class="mt-2 text-lg text-text_banner md:text-2xl"><strong class="font-bold">{author.heroJobTitle ?? author.jobTitle}</strong></p>
 
-         {author.intro && (
-            <p class="mt-4 max-w-xl text-base text-gray-700 dark:text-white/80 md:text-lg">
-               <BlogInline text={author.intro} />
-            </p>
-         )}
+            {author.intro && (
+               <p class="mt-4 max-w-xl text-base text-gray-700 dark:text-white/80 md:text-lg">
+                  <BlogInline text={author.intro} />
+               </p>
+            )}
+         </div>
 
          {
             author.linkedinUrl && (
@@ -60,7 +66,7 @@ const SOCIAL_ICONS: Record<string, string> = {
                   target="_blank"
                   rel="me noopener noreferrer"
                   title={author.linkedinTitle}
-                  class="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-purple_mv dark:bg-white dark:text-gray-900 dark:hover:bg-purple_mv dark:hover:text-white"
+                  class="keep-white mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-purple_mv dark:bg-white dark:text-gray-900 dark:hover:bg-purple_mv dark:hover:text-white"
                   data-cta={`linkedin_${author.slug.replace(/-/g, '_')}`}
                   data-section-name="hero"
                   data-destination-type="external"
@@ -108,7 +114,7 @@ const SOCIAL_ICONS: Record<string, string> = {
 
    {
       author.highlightBar && (
-         <p class={`relative z-10 mt-8 rounded-3xl px-5 py-4 text-center text-sm text-gray-700 dark:text-white/80 md:mt-10 md:rounded-full md:px-8 md:py-5 md:text-base ${CARD_STYLE}`}>
+         <p data-neon-quiet class={`relative z-10 mt-8 rounded-3xl px-5 py-4 text-center text-sm text-gray-700 dark:text-white/80 md:mt-10 md:rounded-full md:px-8 md:py-5 md:text-base ${CARD_STYLE}`}>
             <BlogInline text={author.highlightBar} />
          </p>
       )

@@ -6,8 +6,8 @@
 //     Tarjetas en móvil (wireframe): carrusel de 2 visibles con flecha →
 //     (scroll-snap; sin JS sigue deslizándose con el dedo). Escritorio: 3
 //     columnas.
-// Negritas en morado (BlogInline).
-import { Image } from 'astro:assets';
+// Negritas en morado (BlogInline). Íconos de vidrio (GlassIcon, 2026-12-08).
+import GlassIcon from '@components/ui/GlassIcon.astro';
 import StarField from '@components/decorative/StarField.astro';
 import BlogInline from '@sections/blog/BlogInline.astro';
 import { CARD_STYLE } from '@constants/cardStyles';
@@ -53,10 +53,8 @@ const textClass = 'text-sm text-gray-700 dark:text-white/80 md:text-base';
                   class="autor-labor-track -mx-1 flex flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0"
                >
                   {items.map((item) => (
-                     <li class={`autor-labor-card flex flex-shrink-0 snap-start flex-col items-center rounded-2xl p-4 text-center md:w-auto md:p-6 ${CARD_STYLE}`}>
-                        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-purple_mv md:h-20 md:w-20">
-                           <Image src={item.icon} alt="" width={128} height={128} class="autor-labor-icono" />
-                        </span>
+                     <li class={`glass-icon-host autor-labor-card flex flex-shrink-0 snap-start flex-col items-center rounded-2xl p-4 text-center md:w-auto md:p-6 ${CARD_STYLE}`}>
+                        <GlassIcon src={item.icon} size="3.5rem" sizeMd="5rem" glyph="2.25rem" glyphMd="3.25rem" imageWidth={128} />
                         <p class="mt-4 text-xs text-gray-700 dark:text-white/80 md:text-base">
                            <BlogInline text={item.text} />
                         </p>
@@ -111,16 +109,6 @@ const textClass = 'text-sm text-gray-700 dark:text-white/80 md:text-base';
    }
    .autor-labor-track::-webkit-scrollbar {
       display: none;
-   }
-   .autor-labor-icono {
-      width: 2.25rem;
-      height: 2.25rem;
-   }
-   @media (min-width: 768px) {
-      .autor-labor-icono {
-         width: 3.25rem;
-         height: 3.25rem;
-      }
    }
 </style>
 

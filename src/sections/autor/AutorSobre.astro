@@ -1,7 +1,8 @@
 ---
 // "Sobre <nombre>": tarjetas con ícono circular + texto. Móvil (wireframe):
 // 2 columnas, la tercera tarjeta baja sola a la izquierda. Escritorio: 3.
-import { Image } from 'astro:assets';
+// Íconos de vidrio (GlassIcon, 2026-12-08), mismo tamaño que el círculo anterior.
+import GlassIcon from '@components/ui/GlassIcon.astro';
 import StarField from '@components/decorative/StarField.astro';
 import BlogInline from '@sections/blog/BlogInline.astro';
 import { CARD_STYLE } from '@constants/cardStyles';
@@ -19,10 +20,8 @@ const { author } = Astro.props;
    <ul class="relative z-10 mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-6">
       {
          author.about.map((item) => (
-            <li class={`flex flex-col items-center rounded-2xl p-4 text-center md:p-6 ${CARD_STYLE}`}>
-               <span class="flex h-16 w-16 items-center justify-center rounded-full bg-purple_mv md:h-24 md:w-24">
-                  <Image src={item.icon} alt="" width={160} height={160} class="autor-sobre-icono" />
-               </span>
+            <li class={`glass-icon-host flex flex-col items-center rounded-2xl p-4 text-center md:p-6 ${CARD_STYLE}`}>
+               <GlassIcon src={item.icon} size="4rem" sizeMd="6rem" glyph="2.75rem" glyphMd="4rem" imageWidth={160} />
                <p class="mt-4 text-xs text-gray-700 dark:text-white/80 md:text-base">
                   <BlogInline text={item.text} />
                </p>
@@ -31,16 +30,3 @@ const { author } = Astro.props;
       }
    </ul>
 </section>
-
-<style>
-   .autor-sobre-icono {
-      width: 2.75rem;
-      height: 2.75rem;
-   }
-   @media (min-width: 768px) {
-      .autor-sobre-icono {
-         width: 4rem;
-         height: 4rem;
-      }
-   }
-</style>
