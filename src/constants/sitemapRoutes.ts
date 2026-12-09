@@ -1,9 +1,12 @@
 import { BLOG_HOME_SECTIONS } from './blog.ts';
 import { ACTIVE_AUTHORS, authorPath } from './authors.ts';
 
-// Fuente única de las rutas indexables del sitio -- la consumen tanto
-// sitemap.xml.ts como llms.txt.ts, para que ninguna de las dos pueda quedar
-// desalineada de la otra.
+// Fuente única de las rutas indexables del sitio -- la consume sitemap.xml.ts.
+//
+// OJO: public/llms.txt ya NO se genera a partir de esta lista. Es un archivo
+// estático curado que entrega el consultor SEO; al agregar o quitar una ruta
+// aquí hay que pedir (o editar a mano) su línea correspondiente en ese
+// archivo, porque nada los mantiene alineados.
 //
 // Solo landings visibles/alcanzables desde el sitio (menú, footer, buscador o
 // enlaces internos reales) -- quedan fuera a propósito las páginas

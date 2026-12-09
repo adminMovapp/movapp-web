@@ -1,0 +1,81 @@
+# MOVAPP
+
+> MOVAPP es una organización mexicana, fundada en 2021 por Erik Mann, que orienta a personas acosadas por apps de préstamo no reguladas, conocidas como "montadeudas". Ofrece revisión gratuita del caso, apoyo psicológico gratuito y El Hack, un servicio de pago para frenar las llamadas y mensajes de acoso a la persona y a sus contactos.
+
+Qué no es MOVAPP: no otorga préstamos (quien ofrezca "préstamos de MOVAPP" es un imitador), no es un despacho de abogados, no es una reparadora de crédito, no elimina deudas ni modifica el historial crediticio y no cobra deudas a nombre de nadie. El Hack no elimina la deuda.
+
+Contacto oficial: WhatsApp +52 55 7876 7442 y el formulario de https://movapp.org/contacto/. Ante peligro inmediato, la recomendación es llamar al 911.
+
+## Servicio y contacto
+
+- [Inicio](https://movapp.org/): Presentación de MOVAPP y sus servicios para víctimas de acoso de apps montadeudas, con revisión gratuita del caso.
+- [El Hack](https://movapp.org/el-hack/): Qué es El Hack, el servicio de pago de MOVAPP contra el acoso de las apps montadeudas, y cómo se solicita con un asesor que confirma alcance y precio antes del pago.
+- [Tienda: precio y pago de El Hack](https://movapp.org/tienda/): Precio de El Hack (desde $500 MXN) y pago en la tienda oficial. El asesor confirma el total antes de pagar.
+- [Contacto](https://movapp.org/contacto/): Formulario y WhatsApp (+52 55 7876 7442) para que MOVAPP revise un caso de acoso gratis y sin compromiso.
+- [Preguntas frecuentes](https://movapp.org/preguntas-frecuentes/): Qué es MOVAPP, cuánto cuesta y cuánto tarda El Hack, y qué hacer si una app montadeudas te acosa.
+
+## Sobre MOVAPP
+
+- [¿Qué es MOVAPP?](https://movapp.org/blog/que-es-movapp/): Qué hace y qué no hace MOVAPP, y cómo acompaña a víctimas de apps montadeudas.
+- [¿MOVAPP es confiable?](https://movapp.org/blog/movapp-es-confiable/): Qué hace MOVAPP, qué no promete, por qué no aparece en la CONDUSEF y cómo verificar a un asesor antes de pagar.
+- [¿El Hack funciona?](https://movapp.org/blog/hack-movapp-es-confiable/): Cómo se aplica El Hack, qué reportan las personas que lo usaron y qué no hace.
+- [¿Aplica El Hack si la app ya no está en la tienda?](https://movapp.org/blog/hack-app-no-disponible/): Qué pasa con la cobranza cuando una app desaparece de Play Store o App Store y si El Hack aplica en ese caso.
+- [Historia de MOVAPP](https://movapp.org/blog/historia-movapp/): Cómo Erik Mann, víctima de una app montadeudas, fundó MOVAPP en 2021 y cómo surgió El Hack.
+- [Defensa del Deudor vs MOVAPP](https://movapp.org/blog/defensa-del-deudor-vs-movapp/): En qué se diferencian MOVAPP y La Defensa del Deudor, qué pasó entre ellos (caso Credmex) y a quién acudir según el problema.
+- [Testimonios](https://movapp.org/testimonios/): Experiencias de víctimas de apps montadeudas acompañadas por MOVAPP, en sus propias palabras.
+- [Sala de prensa](https://movapp.org/prensa/): Entrevistas y apariciones en medios de Erik Mann, fundador de MOVAPP, sobre apps montadeudas, fraudes digitales y cobranza abusiva.
+
+## Directorio de apps de préstamo
+
+- [Apps de préstamos: registro y reportes en México](https://movapp.org/aplicaciones-prestamo/): Directorio de apps de préstamo con su estatus en el registro de la CONDUSEF (SIPRES), reportes de acoso, señales de alerta y qué hacer si ya te cobran.
+- [CrediSeguro](https://movapp.org/aplicaciones-prestamo/crediseguro/): Si CrediSeguro aparece en el SIPRES de la CONDUSEF, con fecha de consulta, y qué revisar antes de usar la app.
+- [Tala](https://movapp.org/aplicaciones-prestamo/tala/): Registro de Tala en el SIPRES de la CONDUSEF (empresa, clave y estatus, con fecha de consulta) y qué revisar antes de contratar.
+- [Kueski](https://movapp.org/aplicaciones-prestamo/kueski/): Registro de Kueski en el SIPRES de la CONDUSEF (empresa, clave y estatus, con fecha de consulta) y qué revisar antes de contratar.
+- [Klar](https://movapp.org/aplicaciones-prestamo/klar/): Registro de Klar en el SIPRES de la CONDUSEF (empresa, clave y estatus, con fecha de consulta) y qué revisar antes de contratar.
+- [PrestaFácil](https://movapp.org/aplicaciones-prestamo/prestafacil/): MOVAPP no la localizó en el registro de la CONDUSEF. Señales de riesgo que reportan usuarios y qué hacer si ya la descargaste.
+- [FortaPrest](https://movapp.org/aplicaciones-prestamo/fortapresta/): Aparece registrada en la CONDUSEF; usuarios reportan amenazas y exhibición de datos. Qué hacer si te cobran y dónde denunciar.
+- [Mexicash](https://movapp.org/aplicaciones-prestamo/mexicash/): Depósitos no solicitados y llamadas a contactos que reportan usuarios; MOVAPP no la encontró en la CONDUSEF. Qué hacer y dónde denunciar.
+- [StarPresta](https://movapp.org/aplicaciones-prestamo/starpresta/): Grupos de WhatsApp con los contactos del usuario que reportan víctimas, estatus en la CONDUSEF y qué hacer.
+
+## Análisis de apps en el blog
+
+- [Evaluaciones de apps](https://movapp.org/blog/evaluaciones/): Índice de los análisis de apps de préstamo publicados por MOVAPP: reportes de usuarios y estatus en la CONDUSEF.
+- [Lista de montadeudas](https://movapp.org/blog/lista-montadeudas/): Apps de préstamo con más reportes de cobranza con acoso recibidos por MOVAPP en México, Perú, Ecuador, Chile y Colombia, y cómo revisar su registro.
+- [¿Prestamax es confiable?](https://movapp.org/blog/prestamax-es-confiable/): Qué reportan usuarios de Prestamax, cómo verificarla en la CONDUSEF y qué hacer si ya la descargaste.
+- [¿Fast Efectivo es confiable?](https://movapp.org/blog/fast-efectivo-es-confiable/): Qué reportan usuarios de Fast Efectivo, cómo verificar una app antes de descargarla y qué hacer si ya la instalaste.
+- [¿Qué pasa si no pago a Credmex?](https://movapp.org/blog/que-pasa-si-no-pago-credmex/): Efectos de no pagar a Credmex en el historial crediticio, su registro en la CONDUSEF, qué reportan usuarios y qué hacer.
+- [Ok Dinero y la CONDUSEF](https://movapp.org/blog/ok-dinero-condusef/): MOVAPP no encontró a Ok Dinero en el registro de la CONDUSEF. Qué reportan usuarios y qué hacer si ya la descargaste.
+- [¿Kaby llama a tus contactos?](https://movapp.org/blog/kaby-es-montadeudas/): Qué reportan usuarios de Kaby, cómo verificar su registro en la CONDUSEF y qué hacer si ya la instalaste.
+- [La cobranza de Starpresta](https://movapp.org/blog/cobranza-starpresta/): Qué reportan usuarios sobre la cobranza de Starpresta, cómo verificar su registro en la CONDUSEF y qué hacer.
+- [¿HiCrédito te está cobrando?](https://movapp.org/blog/hicredito-es-confiable/): MOVAPP no encontró a HiCrédito en la CONDUSEF. Qué reportan usuarios, cómo evaluar una app de préstamos y qué hacer si te cobra.
+- [¿MexDin llama a tus contactos?](https://movapp.org/blog/mexdin-llama-contactos/): Qué reportan usuarios de MexDin, su registro en la CONDUSEF, sus tasas y qué pasa si no pagas.
+- [¿Qué pasó con Fortaprest?](https://movapp.org/blog/que-paso-fortaprest/): Por qué Fortaprest salió de las tiendas de apps y volvió, qué reportan usuarios, cómo verificar su registro y qué pasa si no pagas.
+- [¿Mexicash molesta a tus contactos?](https://movapp.org/blog/mexicash-es-montadeudas/): Qué reportan usuarios de Mexicash, por qué MOVAPP no la encontró en la CONDUSEF y qué hacer si ya la instalaste.
+
+## Guías para víctimas
+
+- [Apps montadeudas: qué son y qué hacer](https://movapp.org/blog/que-hacer-con-apps-montadeudas/): Qué son las apps montadeudas, por qué se llaman así y qué hacer paso a paso para proteger tus datos y a tus contactos.
+- [¿Descargaste una app montadeudas?](https://movapp.org/blog/que-hacer-si-descargaste-app-montadeudas/): Pasos inmediatos: guardar evidencia, retirar permisos, avisar a tus contactos y pedir que eliminen tus datos.
+- [Cómo denunciar a los montadeudas en México](https://movapp.org/blog/como-denunciar-montadeudas/): Dónde y cómo denunciar una app de préstamos: fiscalía, Policía Cibernética, CONDUSEF, PROFECO y tiendas de apps.
+- [¿Qué pasa si no pagas a una app montadeudas?](https://movapp.org/blog/que-pasa-si-no-pagas-montadeudas/): Qué pasa si no pagas, qué revisar antes de pagar y cómo distinguir una deuda legítima de un cobro abusivo.
+- [¿Los montadeudas van a tu casa?](https://movapp.org/blog/montadeudas-van-a-tu-casa/): De dónde sale la foto de tu domicilio en las amenazas, si pueden embargarte y qué hacer para protegerte.
+- [¿Pueden publicar en mis redes sociales?](https://movapp.org/blog/montadeudas-redes-sociales/): Por qué las apps montadeudas no pueden entrar a tu cuenta de Facebook, cómo difaman con tus contactos y cómo protegerte.
+- [CONDUSEF y montadeudas](https://movapp.org/blog/condusef-montadeudas/): Qué puede y qué no puede hacer la CONDUSEF, cómo verificar una app en el SIPRES y qué significa SOFOM E.N.R.
+- [Cómo identificar una app montadeudas](https://movapp.org/blog/como-identificar-apps-montadeudas/): Seis puntos para revisar antes de descargar: registro, permisos, reseñas y costo total del préstamo.
+- [Estrategias de los montadeudas](https://movapp.org/blog/estrategias-montadeudas/): Ganchos comunes ("sin Buró", "solo con INE", intereses mínimos) y cómo enfrentarlos.
+- [Apps de préstamos confiables](https://movapp.org/blog/apps-prestamos-confiables/): Cinco criterios para comprobar si una app de préstamos es confiable y tres apps cuyo registro MOVAPP verificó en la CONDUSEF.
+- [Buen Fin y apps montadeudas](https://movapp.org/blog/buen-fin-apps-montadeudas/): Señales para reconocer una app montadeudas antes de pedir un préstamo en el Buen Fin y dónde denunciar amenazas.
+
+## Noticias y eventos
+
+- [MOVAPP en el EC3 Cyber Innovation Forum 2026](https://movapp.org/blog/ec3-cyber-innovation-forum-2026-europol/): Participación de MOVAPP en el foro de ciberdelincuencia de Europol en La Haya y por qué importa a las víctimas de montadeudas en México.
+- [Octopus Conference 2026](https://movapp.org/blog/octopus-conference-2026-ciberdelincuencia-ia-extorsion/): Temas de la conferencia: inteligencia artificial, evidencia digital, extorsión y cooperación internacional contra la ciberdelincuencia.
+
+## Legal
+
+- [Aviso de privacidad](https://movapp.org/aviso-de-privacidad/): Qué datos personales trata MOVAPP, para qué, a quién los transfiere y cómo ejercer los derechos ARCO.
+- [Términos y condiciones](https://movapp.org/terminos-y-condiciones/): Condiciones de uso del sitio, la app y los servicios de MOVAPP, incluido El Hack: contratación, pagos, cancelación y devoluciones.
+
+## Optional
+
+- [Blog](https://movapp.org/blog/): Índice de alertas, guías y noticias sobre apps de préstamos montadeudas en México.

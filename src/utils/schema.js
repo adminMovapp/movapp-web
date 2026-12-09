@@ -575,7 +575,7 @@ export function generateHowToSchema({ name, description, totalTime, tool, steps 
      · name        — `name` del WebPage. También es el <title> por defecto de
                      la página (Layout.astro cae aquí si no recibe `title`).
      · description — `description` del WebPage y meta description por
-                     defecto (misma regla), y su línea en /llms.txt.
+                     defecto (misma regla).
      · breadcrumb  — etiqueta del último nivel de la miga (visible, vía
                      Breadcrumbs.astro, y BreadcrumbList); null = sin miga.
      · parents     — niveles intermedios de la miga, [{ name, path }].

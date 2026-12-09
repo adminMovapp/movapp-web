@@ -1,0 +1,28 @@
+{/*
+   Etiqueta de seguimiento de Metricool ("Conexión con la Web" -> Etiqueta
+   JavaScript), dic. 2026. Copiada tal cual del panel; el hash identifica el
+   sitio en Metricool (no es secreto). be.js solo manda un beacon de imagen a
+   https://tracker.metricool.com/c3po.jpg con URL, referrer y tamaño de
+   ventana: sin cookies ni PII.
+
+   CSP: tracker.metricool.com está en script-src e img-src de
+   src/utils/securityHeaders.ts y netlify.toml.
+
+   Se monta solo en producción (PUBLIC_SITE_ENV === 'production', ver
+   Layout.astro) para no mezclar tráfico de stage/local, y se apaga con
+   ?minimal=1 como el resto de terceros.
+*/}
+<script is:inline>
+   function loadScript(a) {
+      var b = document.getElementsByTagName('head')[0],
+         c = document.createElement('script');
+      ((c.type = 'text/javascript'),
+         (c.src = 'https://tracker.metricool.com/resources/be.js'),
+         (c.onreadystatechange = a),
+         (c.onload = a),
+         b.appendChild(c));
+   }
+   loadScript(function () {
+      beTracker.t({ hash: '51f48aa7dc673d687dd5e6567b639d3c' });
+   });
+</script>

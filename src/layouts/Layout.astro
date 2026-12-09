@@ -36,6 +36,7 @@ import { getPageSchema, getPageEntry } from '@/utils/schema.js';
 import GoogleAnalytics from '@components/layout/GoogleAnalytics.astro';
 
 import MetaPixelScript from '@components/layout/MetaPixelScript.astro';
+import MetricoolTracker from '@components/layout/MetricoolTracker.astro';
 
 import { getServerCountry } from '@/utils/geo';
 import { LEAD_VALUE } from '@constants/tracking.ts';
@@ -1032,5 +1033,9 @@ const schemaJson = JSON.stringify(pageSchema);
             });
          })();
       </script>
+      {
+         /* Metricool: solo producción (ver MetricoolTracker.astro). */
+         !disableThirdPartyScripts && import.meta.env.PUBLIC_SITE_ENV === 'production' && <MetricoolTracker />
+      }
    </body>
 </html>
