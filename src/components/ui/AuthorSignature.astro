@@ -1,0 +1,78 @@
+---
+// Firma de un autor (foto, nombre y cargo) con enlace HTML rastreable a su
+// landing /autor/<slug>/ (2026-12-06). Se usa en tres lugares:
+//   - "inline": línea de autor bajo la imagen destacada de un artículo.
+//   - "card":   tarjeta de autor al final de un artículo y tarjetas de
+//               otros perfiles al final de una landing de autor.
+// Sin perfil publicado (author.active false) sale igual, pero sin enlace:
+// nunca se enlaza a un 404.
+import { Image } from 'astro:assets';
+import { authorHref, type AuthorProfile } from '@constants/authors.ts';
+import { CARD_STYLE, CARD_HOVER } from '@constants/cardStyles';
+
+interface Props {
+   author: AuthorProfile;
+   variant?: 'inline' | 'card';
+   // Prefijo opcional ("Revisado por").
+   prefix?: string;
+   // Texto opcional bajo la firma (bio corta del final del artículo).
+   bio?: string;
+   // Contexto para GA4 (placement/section del listener delegado).
+   sectionName?: string;
+}
+const { author, variant = 'card', prefix, bio, sectionName = 'firma_autor' } = Astro.props;
+const href = authorHref(author);
+const displayName = author.signatureName ?? author.name;
+const linkAttrs = {
+   'data-cta': `perfil_${author.slug.replace(/-/g, '_')}`,
+   'data-section-name': sectionName,
+   'data-destination-type': 'internal_page',
+};
+---
+
+{
+   variant === 'inline' ? (
+      <span class="inline-flex items-center gap-3 text-left">
+         <Image src={author.photo} alt={author.photoAlt} width={72} height={72} class="author-sig-photo-sm flex-shrink-0 rounded-full object-cover" />
+         <span class="leading-tight">
+            {prefix && <span class="block text-xs text-gray-500 dark:text-white/50">{prefix}</span>}
+            {href ? (
+               <a href={href} class="font-bold text-text_banner underline-offset-2 hover:underline" {...linkAttrs}>{displayName}</a>
+            ) : (
+               <span class="font-bold text-text_banner">{displayName}</span>
+            )}
+            <span class="block text-xs text-gray-500 dark:text-white/60">{author.jobTitle}</span>
+         </span>
+      </span>
+   ) : (
+      <div class={`relative z-10 flex items-center gap-4 rounded-2xl p-4 md:p-5 ${CARD_STYLE} ${href ? CARD_HOVER : ''}`}>
+         <Image src={author.photo} alt={author.photoAlt} width={112} height={112} class="author-sig-photo-md flex-shrink-0 rounded-full object-cover" />
+         <div class="min-w-0">
+            {prefix && <p class="text-xs text-gray-500 dark:text-white/50">{prefix}</p>}
+            <p class="font-bold text-gray-900 dark:text-white">
+               {href ? (
+                  <a href={href} class="text-text_banner underline-offset-2 hover:underline" {...linkAttrs}>{displayName}</a>
+               ) : (
+                  <span class="text-text_banner">{displayName}</span>
+               )}
+               <span class="text-gray-600 dark:text-white/70"> · {author.jobTitle}</span>
+            </p>
+            {bio && <p class="mt-1 text-sm italic text-gray-600 dark:text-white/60">{bio}</p>}
+         </div>
+      </div>
+   )
+}
+
+<style>
+   /* Tamaño final fijado aquí (CSS con scope, siempre inline) y no solo con
+      Tailwind: evita el salto de layout antes de que cargue Tailwind (skill
+      Rendimiento, bug de CLS por tamaño de imagen). */
+   .author-sig-photo-sm {
+      width: 2.25rem;
+      height: 2.25rem;
+   }
+   .author-sig-photo-md {
+      width: 3.5rem;
+      height: 3.5rem;
+   }
+</style>

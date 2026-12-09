@@ -458,17 +458,21 @@
   to = "/blog/"
   status = 301
 
-# --- 410 Gone: autores/paginaciones retirados sin reemplazo ---
+# --- Autores del sitio viejo con landing nueva (/autor/<slug>/, 2026-12-07):
+# antes 410, ahora 301 a su perfil. La paginación va al mismo perfil (su
+# lista de artículos ya no se pagina).
 
 [[redirects]]
   from = "/author/dra-dalia/"
-  to = "/410/"
-  status = 410
+  to = "/autor/dalia-balderas/"
+  status = 301
 
 [[redirects]]
   from = "/author/dra-dalia/page/2/"
-  to = "/410/"
-  status = 410
+  to = "/autor/dalia-balderas/"
+  status = 301
+
+# --- 410 Gone: autores/paginaciones retirados sin reemplazo ---
 
 [[redirects]]
   from = "/author/ricardo-lombardini/"

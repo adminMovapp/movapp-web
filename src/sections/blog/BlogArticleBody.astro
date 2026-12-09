@@ -29,7 +29,9 @@ import BlogInline from '@sections/blog/BlogInline.astro';
 import BlogArticleShare from '@sections/blog/BlogArticleShare.astro';
 import FAQAccordion from '@components/ui/FAQAccordion.astro';
 import StarField from '@components/decorative/StarField.astro';
+import AuthorSignature from '@components/ui/AuthorSignature.astro';
 import type { BlogBlock } from '@constants/blogArticles.ts';
+import type { AuthorProfile } from '@constants/authors.ts';
 
 // Tipos de bloque: ver BlogBlock en @constants/blogArticles.ts (fuente única
 // desde 2026-11-10; antes la unión se repetía aquí). Además de los de antes,
@@ -43,10 +45,25 @@ interface Props {
    faqs?: { q: string; a: string }[];
    sourcesList?: string[];
    authorBio: { name: string; text: string };
+   // Perfiles del registro de autores (2026-12-06): con al menos uno, la
+   // tarjeta final es la firma con foto, cargo y enlace a /autor/<slug>/.
+   authorProfiles?: AuthorProfile[];
+   reviewerProfiles?: AuthorProfile[];
    shareUrl: string;
    shareTitle: string;
 }
-const { slug, sections, faqHeading, faqs, sourcesList, authorBio, shareUrl, shareTitle } = Astro.props;
+const {
+   slug,
+   sections,
+   faqHeading,
+   faqs,
+   sourcesList,
+   authorBio,
+   authorProfiles = [],
+   reviewerProfiles = [],
+   shareUrl,
+   shareTitle,
+} = Astro.props;
 
 // Negritas inline (2026-08-30, "como-identificar-apps-montadeudas"),
 // enlaces y llamadas a fuentes (2026-11-05, Octopus Conference 2026) --
@@ -233,6 +250,17 @@ const { slug, sections, faqHeading, faqs, sourcesList, authorBio, shareUrl, shar
 
    <BlogArticleShare url={shareUrl} title={shareTitle} slug={slug} />
 
+   {
+      authorProfiles.length > 0 ? (
+         <div class="mt-10 space-y-4">
+            {authorProfiles.map((a) => (
+               <AuthorSignature author={a} bio={authorBio.name === a.name ? authorBio.text : undefined} sectionName="autor_articulo" />
+            ))}
+            {reviewerProfiles.map((a) => (
+               <AuthorSignature author={a} prefix="Revisado por" sectionName="revisor_articulo" />
+            ))}
+         </div>
+      ) : (
    <div
       class="mt-10 flex items-start gap-4 rounded-2xl border border-purple_mv/25 bg-gradient-to-b from-purple_mv/[0.06] to-transparent p-5 dark:border-white/10 dark:from-purple_mv/[0.1] dark:to-black/30"
    >
@@ -242,4 +270,6 @@ const { slug, sections, faqHeading, faqs, sourcesList, authorBio, shareUrl, shar
          <p class="mt-1 text-justify text-sm italic text-gray-600 dark:text-white/60">{authorBio.text}</p>
       </div>
    </div>
+      )
+   }
 </section>
