@@ -169,9 +169,13 @@
 # Mastersol, Lecredi y gota-a-gota: antes sin redirección (pendientes de
 # contenido propio); la auditoría CS-011/CS-015 (oct. 2026) les fija destino
 # en el mapa de migración, así que ya no quedan como 404.
+# Mastersol: destino cambiado de /blog/mexdin-llama-contactos/ a
+# /blog/como-identificar-apps-montadeudas/ ("Limpieza de URLs heredadas",
+# Tarea 2, 4 dic. 2026). Lecredi se queda como está hasta que Contenido
+# publique su artículo.
 [[redirects]]
   from = "/sacaste-prestamo-con-mastersol-y-ahora-te-molestan/"
-  to = "/blog/mexdin-llama-contactos/"
+  to = "/blog/como-identificar-apps-montadeudas/"
   status = 301
 
 [[redirects]]
@@ -529,6 +533,151 @@
   to = "/blog/"
   status = 301
 
+# --- "Limpieza de URLs heredadas", Tarea 1 (4 dic. 2026): 301 de URLs del
+# sitio anterior (WordPress, foro, cursos, carrito). Van ANTES de los
+# wildcards 410 de abajo: Netlify aplica la primera regla que coincide, así
+# que /courses/quienes-conforman-movapp y los hilos del foro reciben su 301
+# y no el 410 de /courses/* o /forum/*. El * del foro cubre también las
+# subrutas /dl-<id>/ que el foro creaba por cada respuesta del hilo; en las
+# dos reglas con "-*" el comodín va a mitad del slug (probado con
+# netlify-redirector: coincide). La barra final no hace falta duplicarla:
+# el matcher de Netlify trata igual /ruta y /ruta/. ---
+
+[[redirects]]
+  from = "/llm.txt"
+  to = "/llms.txt"
+  status = 301
+
+[[redirects]]
+  from = "/ec3-cyber-innovation-forum-2026-europ"
+  to = "/blog/ec3-cyber-innovation-forum-2026-europol/"
+  status = 301
+
+[[redirects]]
+  from = "/erik-mann-y-movapp-contra-las-montadeudas/"
+  to = "/blog/historia-movapp/"
+  status = 301
+
+[[redirects]]
+  from = "/erik-mann-y-montadeudas/"
+  to = "/blog/historia-movapp/"
+  status = 301
+
+[[redirects]]
+  from = "/erik-mann-y-contra-los-montadeudas/"
+  to = "/blog/historia-movapp/"
+  status = 301
+
+[[redirects]]
+  from = "/que-tan-confiable-estos-movapp/"
+  to = "/blog/movapp-es-confiable/"
+  status = 301
+
+[[redirects]]
+  from = "/courses/quienes-conforman-movapp"
+  to = "/blog/historia-movapp/"
+  status = 301
+
+[[redirects]]
+  from = "/comments/feed/"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/cart/"
+  to = "/tienda/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/page/*"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/tags/*"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/hashtags/*"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/categories/*"
+  to = "/blog/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/discusiones-generales/100-recomendado/*"
+  to = "/testimonios/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/experiencias-aplicando-el-hack-*"
+  to = "/testimonios/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/discusiones-generales/mexicash/*"
+  to = "/aplicaciones-prestamo/mexicash/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/mexdin-alguien-ha-usado-el-hack-en-esta-aplicacion/*"
+  to = "/blog/mexdin-llama-contactos/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/credmex-1/*"
+  to = "/blog/que-pasa-si-no-pago-credmex/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/fortaprest-y-credmex-1/*"
+  to = "/blog/que-paso-fortaprest/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/fortaprest-credmex-mexicash-tala/*"
+  to = "/blog/que-paso-fortaprest/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/discusiones-generales/embargo/*"
+  to = "/blog/que-pasa-si-no-pagas-montadeudas/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/uso-del-hack/*"
+  to = "/el-hack/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/we-credito-1/*"
+  to = "/el-hack/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/alguien-aplico-para-we-finanzas-o-we-credito/*"
+  to = "/el-hack/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/hola-alguien-aplico-hack-con-rapikredito/*"
+  to = "/el-hack/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/preguntas-y-respuestas/esperando-despues-del-hack/*"
+  to = "/preguntas-frecuentes/"
+  status = 301
+
+[[redirects]]
+  from = "/forum/discusiones-generales/alguien-sabe-si-al-aplicar-el-hack-*"
+  to = "/preguntas-frecuentes/"
+  status = 301
+
 # --- 410 Gone: artefactos de WordPress sin ningún equivalente (adjuntos,
 # uploads, hooks del tema Astra) -- un wildcard por prefijo en vez de una
 # regla por cada una de las ~110 URLs individuales de la hoja de migración,
@@ -540,12 +689,83 @@
   status = 410
 
 [[redirects]]
-  from = "/wp-content/uploads/*"
+  from = "/astra-advanced-hook/*"
+  to = "/410/"
+  status = 410
+
+# --- "Limpieza de URLs heredadas", Tarea 3 (4 dic. 2026): 410 por prefijo
+# para el resto del sitio anterior. /wp-content/* reemplaza a la regla previa
+# /wp-content/uploads/*, que ya cubría. Las excepciones (301 de la Tarea 1,
+# /author/dra-dalia/ y su paginación) están más arriba y ganan por orden.
+# Sin regla a propósito (siguen 404): /u/*, /wp-login.php, /xmlrpc.php. ---
+
+[[redirects]]
+  from = "/profile/*"
   to = "/410/"
   status = 410
 
 [[redirects]]
-  from = "/astra-advanced-hook/*"
+  from = "/courses/*"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/forum/*"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/wp-json/*"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/wp-content/*"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/wp-includes/*"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/post-sitemap.xml"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/page-sitemap.xml"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/category-sitemap.xml"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/post_tag-sitemap.xml"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/product-sitemap.xml"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/product_cat-sitemap.xml"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/checkout/*"
+  to = "/410/"
+  status = 410
+
+[[redirects]]
+  from = "/author/*"
   to = "/410/"
   status = 410
 

@@ -590,6 +590,7 @@ export function generateHowToSchema({ name, description, totalTime, tool, steps 
    Service, FAQPage.
 */
 const APPS = { name: 'Aplicaciones', path: '/aplicaciones-prestamo' };
+const BLOG = { name: 'Blog', path: '/blog' };
 
 export const PAGE_SCHEMA = {
    // --- P01 Home: la única página que declara completas la Organization, el
@@ -656,16 +657,19 @@ export const PAGE_SCHEMA = {
    },
 
    // --- P06–P13 Fichas de apps. `about`: Organization con su clave SIPRES
-   // cuando la encontramos registrada (Tala, Kueski, Klar); si no, la app
-   // como SoftwareApplication. FortaPrest SÍ aparece (como Unlimit Leasing,
-   // dice su FAQ), pero P07 la declara como SoftwareApplication.
+   // cuando la encontramos registrada (Tala, Kueski, Klar). Las demás
+   // (CrediSeguro, FortaPrest, Mexicash, PrestaFácil, StarPresta) NO llevan
+   // `about`: antes la declaraban como SoftwareApplication (P07), pero el
+   // Site Audit de Ahrefs lo marcó como error (SoftwareApplication sin
+   // offers ni aggregateRating) y "Limpieza de URLs heredadas", Tarea 4.5
+   // (4 dic. 2026) pide dejar solo WebPage, BreadcrumbList y FAQPage. No
+   // volver a agregarla sin precio ni calificaciones reales.
    '/aplicaciones-prestamo/crediseguro': {
       name: '¿CrediSeguro es confiable? Registro y qué revisar | Movapp',
       description:
          'Revisamos si CrediSeguro aparece en el registro de la CONDUSEF (SIPRES). Qué encontramos, con fecha de consulta, y qué revisar antes de usar la app.',
       breadcrumb: 'CrediSeguro',
       parents: [APPS],
-      about: { '@type': 'SoftwareApplication', name: 'CrediSeguro' },
       faqs: CREDISEGURO_FAQS,
    },
 
@@ -677,7 +681,6 @@ export const PAGE_SCHEMA = {
          'FortaPrest aparece registrada en la CONDUSEF, pero sus víctimas reportan amenazas y exhibición de datos. Qué hacer si te cobran y dónde denunciar.',
       breadcrumb: 'FortaPrest',
       parents: [APPS],
-      about: { '@type': 'SoftwareApplication', name: 'FortaPrest' },
       faqs: FORTAPRESTA_FAQS,
    },
 
@@ -707,7 +710,6 @@ export const PAGE_SCHEMA = {
          '¿Mexicash te depositó sin pedirlo o llama a tus contactos? No la encontramos en la CONDUSEF. Qué reportan sus víctimas, qué hacer y dónde denunciar.',
       breadcrumb: 'Mexicash',
       parents: [APPS],
-      about: { '@type': 'SoftwareApplication', name: 'Mexicash' },
       faqs: MEXICASH_FAQS,
    },
 
@@ -717,7 +719,6 @@ export const PAGE_SCHEMA = {
          '¿PrestaFácil es confiable? No la localizamos en el registro de la CONDUSEF. Señales de riesgo que reportan sus víctimas y qué hacer si ya la descargaste.',
       breadcrumb: 'PrestaFácil',
       parents: [APPS],
-      about: { '@type': 'SoftwareApplication', name: 'PrestaFácil' },
       faqs: PRESTAFACIL_FAQS,
    },
 
@@ -727,7 +728,6 @@ export const PAGE_SCHEMA = {
          '¿StarPresta creó un grupo de WhatsApp con tus contactos? Qué reportan sus víctimas, si aparece en la CONDUSEF y qué hacer para frenar el acoso.',
       breadcrumb: 'StarPresta',
       parents: [APPS],
-      about: { '@type': 'SoftwareApplication', name: 'StarPresta' },
       faqs: STARPRESTA_FAQS,
    },
 
@@ -791,7 +791,10 @@ export const PAGE_SCHEMA = {
       name: 'Evaluaciones de apps y lista negra',
       description:
          'Revisa nuestro listado actualizado de apps fraudulentas e ilegales. Analizamos cada plataforma para que sepas cuáles evitar y cuáles sí son seguras.',
-      breadcrumb: 'Evaluaciones de apps y lista negra',
+      // Miga Inicio | Blog | Evaluaciones (dic. 2026, a pedido): visible y
+      // BreadcrumbList salen de aquí (Breadcrumbs.astro lee `parents`).
+      breadcrumb: 'Evaluaciones',
+      parents: [BLOG],
    },
 
    // --- P18 / P19 Legales.
