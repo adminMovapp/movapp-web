@@ -9,8 +9,14 @@ import StarField from '@components/decorative/StarField.astro';
 
 interface Props {
    categorySlug: string;
+   // Solo /blog/ (dic. 2026): botón a /blog/evaluaciones/. El Site Audit de
+   // Ahrefs la marcó huérfana (está en el sitemap y ninguna página la
+   // enlazaba en el HTML; el buscador la lista, pero lo arma con JS). No se
+   // muestra en las páginas de categoría: en /blog/evaluaciones/ sería un
+   // enlace a sí misma.
+   showEvaluacionesLink?: boolean;
 }
-const { categorySlug } = Astro.props;
+const { categorySlug, showEvaluacionesLink = false } = Astro.props;
 ---
 
 <section class="relative mx-auto my-section w-full max-w-2xl px-4" data-aos="fade-up">
@@ -40,6 +46,22 @@ const { categorySlug } = Astro.props;
             pageType="blog_category"
             sectionName="tienes_problemas"
          />
+
+         {
+            showEvaluacionesLink && (
+               <a
+                  id="cta-blog-evaluaciones"
+                  href="/blog/evaluaciones/"
+                  data-cta="blog_category_evaluaciones"
+                  data-page-type="blog_category"
+                  data-section-name="tienes_problemas"
+                  data-destination-type="internal_page"
+                  class="inline-flex items-center justify-center rounded-full bg-purple_mv px-6 py-4 text-base font-bold text-white transition hover:bg-purple_mv/85 md:text-lg"
+               >
+                  Ver evaluaciones de apps
+               </a>
+            )
+         }
       </div>
    </div>
 </section>

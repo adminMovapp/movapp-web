@@ -14,6 +14,7 @@
 // viceversa) y las migas visibles divergirían del BreadcrumbList real. Leer
 // el mismo dato desde el mismo lugar hace la divergencia imposible.
 import { getPageEntry } from '@utils/schema.js';
+import { withTrailingSlash } from '@utils/config.jsx';
 
 export interface BreadcrumbItem {
    label: string;
@@ -22,10 +23,9 @@ export interface BreadcrumbItem {
 }
 
 interface Props {
-   // Solo hace falta pasarla a mano si una ruta necesita más de un nivel
-   // intermedio (ninguna hoy la necesita -- todas las entradas de
-   // PAGE_SCHEMA son de un solo nivel). Sin esta prop, se arma sola con el
-   // "breadcrumb" de PAGE_SCHEMA para la ruta actual.
+   // Sin esta prop, se arma sola con los "parents" + "breadcrumb" de
+   // PAGE_SCHEMA para la ruta actual. Pasarla a mano solo en rutas dinámicas
+   // o que no están en PAGE_SCHEMA (artículos, autores, AppHero).
    items?: BreadcrumbItem[];
 }
 
@@ -35,7 +35,12 @@ const resolved: BreadcrumbItem[] =
    items ??
    (() => {
       const entry = getPageEntry(Astro.url.pathname);
-      return entry?.breadcrumb ? [{ label: entry.breadcrumb }] : [];
+      if (!entry?.breadcrumb) return [];
+      // Niveles intermedios: los mismos `parents` que schema.js mete en el
+      // BreadcrumbList (p. ej. /blog/evaluaciones/ → Inicio | Blog |
+      // Evaluaciones), así la miga visible y la del JSON-LD no divergen.
+      const parents = (entry.parents ?? []).map((p: { name: string; path: string }) => ({ label: p.name, href: withTrailingSlash(p.path) }));
+      return [...parents, { label: entry.breadcrumb }];
    })();
 ---
 
