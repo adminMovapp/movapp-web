@@ -1,0 +1,286 @@
+---
+// "Trayectoria profesional": imagen redondeada + texto debajo. Móvil
+// (wireframe): 2 columnas, la tercera baja sola a la izquierda. Escritorio: 3.
+//
+// Efecto "bounce cards" (2026-12-08, inspirado en Bounce Cards de
+// reactbits.dev, implementación propia sin dependencias): cada foto va en un
+// marco con el estilo de la card estándar (CARD_STYLE), ligeramente girada
+// como si estuvieran sueltas sobre la mesa. Al entrar en pantalla aparecen una tras otra con un
+// rebote (resorte, escala 0 -> 1). Hover (o tap en móvil) sobre una tarjeta:
+// su foto se endereza, sube y crece un poco, y las fotos vecinas de la misma
+// fila se apartan hacia los lados. El texto nunca se mueve (legibilidad).
+//
+// Mejora progresiva: sin JS no hay marco (sin Tailwind), giro ni animación -- se ve igual que
+// antes. Todo el estilo del efecto está bajo html.js y la animación solo
+// arranca cuando el script marca la sección con .bc-on.
+import { Image } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import BlogInline from '@sections/blog/BlogInline.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+}
+const { author } = Astro.props;
+// Con 2 tarjetas, 2 columnas en escritorio (clases completas para Tailwind).
+const mdCols = author.career.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
+---
+
+<section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up" data-bc>
+   <StarField id={`autor-trayectoria-${author.slug}`} ambientCount={35} />
+   <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">Trayectoria profesional</h2>
+   <ul class={`relative z-10 mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-8 md:gap-x-10 md:gap-y-10 ${mdCols}`}>
+      {
+         author.career.map((item) => (
+            <li class="bc-item flex flex-col">
+               <span class={`bc-card block rounded-3xl p-1.5 md:p-2 ${CARD_STYLE}`}>
+                  <Image
+                     src={item.image}
+                     alt={item.alt}
+                     widths={[360, 720]}
+                     sizes="(min-width: 1024px) 320px, 50vw"
+                     class="bc-img aspect-[353/241] w-full rounded-3xl object-cover"
+                     loading="lazy"
+                     draggable="false"
+                  />
+               </span>
+               <p class="mt-4 text-center text-xs text-gray-700 dark:text-white/80 md:text-base">
+                  <BlogInline text={item.text} />
+               </p>
+            </li>
+         ))
+      }
+   </ul>
+</section>
+
+<style>
+   /* El marco usa CARD_STYLE (borde morado tenue, degradado y shadow-card,
+      igual que todas las cards). Aquí solo el radio interior de la foto y el
+      estado activo, que imita el hover estándar (CARD_HOVER). */
+   :global(html.js) .bc-card {
+      position: relative;
+      transition:
+         box-shadow 0.3s ease,
+         border-color 0.3s ease;
+      will-change: transform;
+      -webkit-user-select: none;
+      user-select: none;
+   }
+   :global(html.js) .bc-img {
+      border-radius: 1.1rem;
+      -webkit-user-drag: none;
+   }
+   @media (min-width: 768px) {
+      :global(html.js) .bc-img {
+         border-radius: 1rem;
+      }
+   }
+   :global(html.js) .bc-item.is-active .bc-card {
+      border-color: rgb(129 73 226 / 0.5);
+      box-shadow: 0 0 35px rgba(129, 73, 226, 0.22);
+   }
+</style>
+
+<script>
+   // Resortes por tarjeta (x, y, giro, escala), como el original: un rAF que
+   // solo corre mientras algo se está moviendo.
+   type Card = {
+      li: HTMLLIElement;
+      el: HTMLElement;
+      i: number;
+      x: number;
+      y: number;
+      r: number;
+      s: number;
+      vx: number;
+      vy: number;
+      vr: number;
+      vs: number;
+      shown: boolean;
+   };
+
+   // Giro de reposo por posición (alterna lados para que no se vea en serie).
+   const PATTERN = [-1, 0.75, -0.45, 0.9, -0.65, 0.4];
+   const POP_K = 170;
+   const POP_D = 2 * (1 - 0.85 * 0.6) * Math.sqrt(POP_K); // rebote 0.6
+   const MOVE_K = 210;
+   const MOVE_D = 2 * 0.72 * Math.sqrt(MOVE_K);
+   const STAGGER_MS = 110;
+
+   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const canHover = window.matchMedia('(hover: hover)').matches;
+   const mdUp = window.matchMedia('(min-width: 768px)');
+
+   function setup(section: HTMLElement) {
+      const items = Array.from(section.querySelectorAll<HTMLLIElement>('.bc-item'));
+      const cards: Card[] = items.map((li, i) => ({
+         li,
+         el: li.querySelector<HTMLElement>('.bc-card')!,
+         i,
+         x: 0,
+         y: 0,
+         r: 0,
+         s: reduce ? 1 : 0,
+         vx: 0,
+         vy: 0,
+         vr: 0,
+         vs: 0,
+         shown: reduce,
+      }));
+      if (cards.some((c) => !c.el)) return;
+
+      let active = -1;
+      let raf = 0;
+      let last = 0;
+
+      // Grados de giro: en fotos anchas (2 columnas) el mismo ángulo mueve
+      // mucho más las esquinas, así que se reduce en proporción al ancho.
+      const rotation = () => {
+         const base = mdUp.matches ? 5 : 3.5;
+         const w = cards[0].el.offsetWidth || 320;
+         return base * Math.min(1, 320 / w);
+      };
+      const push = () => (mdUp.matches ? 26 : 10);
+
+      // Las vecinas solo se apartan si están en la misma fila (en móvil la
+      // tercera baja sola: no debe moverse al tocar las de arriba).
+      function targets(c: Card) {
+         let tx = 0;
+         let ty = 0;
+         let tr = rotation() * PATTERN[c.i % PATTERN.length];
+         let ts = c.shown ? 1 : 0;
+         if (active >= 0 && c.shown) {
+            if (c.i === active) {
+               ty = -c.el.offsetHeight * 0.05;
+               tr = 0;
+               ts = 1.06;
+            } else {
+               const a = cards[active].li;
+               if (Math.abs(c.li.offsetTop - a.offsetTop) < 4) {
+                  tx = Math.sign(c.li.offsetLeft - a.offsetLeft) * push();
+                  tr *= 1.25;
+               }
+            }
+         }
+         return { tx, ty, tr, ts };
+      }
+
+      function apply(c: Card) {
+         c.el.style.transform = `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0) rotate(${c.r.toFixed(3)}deg) scale(${Math.max(0, c.s).toFixed(4)})`;
+         c.li.style.zIndex = c.i === active ? '2' : '';
+      }
+
+      function frame(now: number) {
+         const dt = Math.min(1 / 30, (now - last) / 1000 || 1 / 60);
+         last = now;
+         let moving = false;
+         for (const c of cards) {
+            const t = targets(c);
+            if (reduce) {
+               c.x = t.tx;
+               c.y = t.ty;
+               c.r = t.tr;
+               c.s = t.ts;
+            } else {
+               c.vx += (MOVE_K * (t.tx - c.x) - MOVE_D * c.vx) * dt;
+               c.vy += (MOVE_K * (t.ty - c.y) - MOVE_D * c.vy) * dt;
+               c.vr += (MOVE_K * (t.tr - c.r) - MOVE_D * c.vr) * dt;
+               c.vs += (POP_K * (t.ts - c.s) - POP_D * c.vs) * dt;
+               c.x += c.vx * dt;
+               c.y += c.vy * dt;
+               c.r += c.vr * dt;
+               c.s += c.vs * dt;
+               const off =
+                  Math.abs(t.tx - c.x) + Math.abs(t.ty - c.y) + Math.abs(t.tr - c.r) + Math.abs(t.ts - c.s) * 100;
+               const vel = Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.vr) + Math.abs(c.vs) * 100;
+               if (off > 0.05 || vel > 0.05) moving = true;
+               else {
+                  c.x = t.tx;
+                  c.y = t.ty;
+                  c.r = t.tr;
+                  c.s = t.ts;
+               }
+            }
+            apply(c);
+         }
+         raf = moving ? requestAnimationFrame(frame) : 0;
+      }
+
+      function kick() {
+         if (raf) return;
+         last = performance.now();
+         raf = requestAnimationFrame(frame);
+      }
+
+      function setActive(i: number) {
+         if (i === active) return;
+         if (active >= 0) cards[active].li.classList.remove('is-active');
+         active = i;
+         if (i >= 0) cards[i].li.classList.add('is-active');
+         kick();
+      }
+
+      // Estado inicial (escala 0 hasta que la sección se vea).
+      section.classList.add('bc-on');
+      cards.forEach(apply);
+
+      // Entrada: una tras otra cuando la sección entra en pantalla.
+      if (!reduce) {
+         const io = new IntersectionObserver(
+            (entries) => {
+               if (!entries.some((e) => e.isIntersecting)) return;
+               io.disconnect();
+               cards.forEach((c) => {
+                  setTimeout(() => {
+                     c.shown = true;
+                     kick();
+                  }, 180 + c.i * STAGGER_MS);
+               });
+            },
+            { threshold: 0.3 },
+         );
+         io.observe(section.querySelector('ul')!);
+      } else {
+         kick();
+      }
+
+      if (canHover) {
+         cards.forEach((c) => {
+            c.li.addEventListener('pointerenter', () => setActive(c.i));
+            c.li.addEventListener('pointerleave', () => {
+               if (active === c.i) setActive(-1);
+            });
+         });
+      }
+      // Tap (táctil): activa la tarjeta con un pequeño golpe de escala; tocar
+      // la misma u otra parte de la página la suelta.
+      cards.forEach((c) => {
+         c.li.addEventListener('click', () => {
+            if (canHover) {
+               if (!reduce) c.vs -= 2.2;
+               kick();
+               return;
+            }
+            if (active === c.i) setActive(-1);
+            else {
+               setActive(c.i);
+               if (!reduce) c.vs -= 2.2;
+            }
+         });
+      });
+      document.addEventListener('pointerdown', (e) => {
+         if (active >= 0 && !section.contains(e.target as Node)) setActive(-1);
+      });
+      mdUp.addEventListener('change', kick);
+      window.addEventListener('resize', () => kick(), { passive: true });
+   }
+
+   function boot() {
+      document.querySelectorAll<HTMLElement>('[data-bc]').forEach((s) => {
+         if (!s.classList.contains('bc-on')) setup(s);
+      });
+   }
+
+   if (document.documentElement.classList.contains('js')) boot();
+</script>

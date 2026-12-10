@@ -1,0 +1,155 @@
+---
+// Ícono de "vidrio" para las tarjetas de la plantilla de autor (secciones
+// "Sobre" y "Labor"), 2026-12-08. Inspirado en Glass Icons de reactbits.dev
+// (variante "circle"), implementación propia solo con CSS -- el original
+// refracta el color con un shader WebGL2; aquí el "doblado" se aproxima con
+// backdrop-filter (blur + saturate) sobre un disco de color, que es lo que
+// el propio original usa como fallback sin WebGL.
+//
+// Capas, de atrás hacia adelante:
+//   1. plato: disco con degradado morado de la marca, desplazado arriba a la
+//      derecha para que asome por detrás del vidrio.
+//   2. vidrio: círculo translúcido esmerilado que deja ver el plato
+//      difuminado, con brillo en el borde superior y reflejo diagonal.
+//   3. glifo: el PNG blanco del ícono (igual que antes).
+// Hover de la tarjeta (solo dispositivos con hover real): el plato se separa
+// y gira un poco, el vidrio y el glifo se elevan y el reflejo cruza.
+//
+// No rompe la estructura: mismo tamaño y forma circular que el círculo
+// morado anterior (size/sizeMd), mismo <Image> centrado. La tarjeta que lo
+// contiene necesita la clase "glass-icon-host" para el hover.
+//
+// Mejora progresiva (skill Diseño): todo el efecto está bajo html.js; sin JS
+// se ve solo el glifo, como antes. El tamaño del glifo sí se fija siempre en
+// este <style> con scope (siempre inline): si no, la imagen saldría a
+// 128-160px hasta que cargue Tailwind (CLS, skill Rendimiento).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+   src: ImageMetadata;
+   // Diámetro del ícono en móvil / desde md (antes: h-16 w-16 md:h-24 md:w-24, etc.).
+   size: string;
+   sizeMd: string;
+   // Lado del glifo en móvil / desde md (antes en .autor-*-icono).
+   glyph: string;
+   glyphMd: string;
+   // Ancho de la imagen generada (retina).
+   imageWidth: number;
+}
+const { src, size, sizeMd, glyph, glyphMd, imageWidth } = Astro.props;
+---
+
+<span class="glass-icon" style={`--gi-size:${size};--gi-size-md:${sizeMd};--gi-glyph:${glyph};--gi-glyph-md:${glyphMd}`}>
+   <span class="glass-icon-plate" aria-hidden="true"></span>
+   <span class="glass-icon-glass" aria-hidden="true"></span>
+   <Image src={src} alt="" width={imageWidth} height={imageWidth} class="glass-icon-glyph" />
+</span>
+
+<style>
+   .glass-icon-glyph {
+      width: var(--gi-glyph);
+      height: var(--gi-glyph);
+   }
+   @media (min-width: 768px) {
+      .glass-icon-glyph {
+         width: var(--gi-glyph-md);
+         height: var(--gi-glyph-md);
+      }
+   }
+
+   /* ---------- Efecto vidrio (solo con JS) ---------- */
+   :global(html.js) .glass-icon {
+      --gi-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: var(--gi-size);
+      height: var(--gi-size);
+   }
+   @media (min-width: 768px) {
+      :global(html.js) .glass-icon {
+         width: var(--gi-size-md);
+         height: var(--gi-size-md);
+      }
+   }
+
+   :global(html.js) .glass-icon-plate {
+      position: absolute;
+      inset: 9%;
+      z-index: 0;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #b794ff 0%, #8149e2 50%, #5b21b6 100%);
+      box-shadow: 0 0 18px rgba(129, 73, 226, 0.45);
+      transform: translate(18%, -18%);
+      transition: transform 0.55s var(--gi-ease);
+   }
+
+   :global(html.js) .glass-icon-glass {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.1) 100%);
+      -webkit-backdrop-filter: blur(6px) saturate(1.5);
+      backdrop-filter: blur(6px) saturate(1.5);
+      box-shadow:
+         inset 0 1px 0 rgba(255, 255, 255, 0.55),
+         inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+         inset 0 -6px 12px -8px rgba(255, 255, 255, 0.25),
+         0 12px 24px -14px rgba(0, 0, 0, 0.5);
+      transition: transform 0.55s var(--gi-ease);
+   }
+   /* Reflejo diagonal que cruza el vidrio en hover. */
+   :global(html.js) .glass-icon-glass::after {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 48%, transparent 60%);
+      transform: translateX(-70%);
+      transition: transform 0.8s var(--gi-ease);
+   }
+
+   :global(html.js) .glass-icon-glyph {
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+      transition: transform 0.55s var(--gi-ease);
+   }
+
+   /* Modo claro: el vidrio va teñido de morado; si fuera transparente, el
+      glifo blanco se perdería sobre el fondo gris claro de la tarjeta. */
+   :global(html.js:not(.dark)) .glass-icon-glass {
+      background: linear-gradient(145deg, rgba(129, 73, 226, 0.62) 0%, rgba(109, 40, 217, 0.5) 100%);
+      box-shadow:
+         inset 0 1px 0 rgba(255, 255, 255, 0.6),
+         inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+         0 12px 22px -14px rgba(76, 29, 149, 0.55);
+   }
+
+   @media (hover: hover) {
+      :global(html.js .glass-icon-host:hover) .glass-icon-plate {
+         transform: translate(26%, -26%) rotate(12deg) scale(1.06);
+      }
+      :global(html.js .glass-icon-host:hover) .glass-icon-glass,
+      :global(html.js .glass-icon-host:hover) .glass-icon-glyph {
+         transform: translateY(-7%);
+      }
+      :global(html.js .glass-icon-host:hover) .glass-icon-glass::after {
+         transform: translateX(70%);
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      :global(html.js) .glass-icon-plate,
+      :global(html.js) .glass-icon-glass,
+      :global(html.js) .glass-icon-glass::after,
+      :global(html.js) .glass-icon-glyph {
+         transition: none;
+      }
+   }
+</style>

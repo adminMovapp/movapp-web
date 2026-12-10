@@ -1,0 +1,75 @@
+---
+// "Formación académica y credenciales profesionales": comentario del
+// wireframe = "Tabla", así que es un <table> real. Una celda-tarjeta por
+// grado, cédula o certificación (etiqueta + título + detalle), 2 por fila en
+// móvil y escritorio; las `wide` ocupan la fila completa (colspan). Las mismas
+// entradas alimentan alumniOf/hasCredential del schema ([autor].astro), así
+// que lo declarado siempre está visible.
+import StarField from '@components/decorative/StarField.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+}
+const { author } = Astro.props;
+type Credential = NonNullable<AuthorProfile['credentials']>[number];
+
+// Agrupa en filas: las `wide` van solas; las demás, de dos en dos.
+const rows: Credential[][] = [];
+for (const c of author.credentials ?? []) {
+   const last = rows[rows.length - 1];
+   if (!c.wide && last && last.length === 1 && !last[0].wide) last.push(c);
+   else rows.push([c]);
+}
+const headingId = `autor-formacion-${author.slug}-titulo`;
+---
+
+<section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
+   <StarField id={`autor-formacion-${author.slug}`} ambientCount={30} />
+   <h2 id={headingId} class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">{author.credentialsHeading}</h2>
+   <div class="relative z-10 mt-3 md:mt-2">
+      <table class="autor-formacion-tabla" aria-labelledby={headingId}>
+         <tbody>
+            {
+               rows.map((row) => (
+                  <tr>
+                     {row.map((c) => (
+                        <td colspan={c.wide || row.length === 1 ? 2 : undefined} class={`rounded-3xl p-4 align-top md:p-6 ${CARD_STYLE}`}>
+                           <p class="autor-formacion-tipo text-[0.625rem] leading-tight text-gray-500 dark:text-white/60 md:text-xs">{c.kind}</p>
+                           <p class="mt-2 text-base font-bold leading-snug text-text_banner md:text-xl">{c.title}</p>
+                           {c.detail && <p class="mt-2 text-xs text-gray-700 dark:text-white/80 md:text-sm">{c.detail}</p>}
+                        </td>
+                     ))}
+                  </tr>
+               ))
+            }
+         </tbody>
+      </table>
+   </div>
+</section>
+
+<style>
+   /* Celdas separadas como tarjetas: el border-spacing hace de gap (0.75rem
+      móvil, 1.5rem escritorio) y el margen negativo lo anula en los bordes
+      para alinear con el título. Columnas iguales con table-layout fixed. */
+   .autor-formacion-tabla {
+      --gap: 0.75rem;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: var(--gap);
+      width: calc(100% + 2 * var(--gap));
+      margin: 0 calc(-1 * var(--gap));
+   }
+   @media (min-width: 768px) {
+      .autor-formacion-tabla {
+         --gap: 1.5rem;
+      }
+   }
+   /* Etiqueta en versalitas como en el wireframe; el texto fuente queda en
+      mayúsculas/minúsculas para lectores de pantalla y sin JS. */
+   .autor-formacion-tipo {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+   }
+</style>

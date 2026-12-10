@@ -20,6 +20,8 @@ import ImagePlaceholder from '@components/ui/ImagePlaceholder.astro';
 import Breadcrumbs from '@components/ui/Breadcrumbs.astro';
 import StarField from '@components/decorative/StarField.astro';
 import { BLOG_IMAGES } from '@constants/blogImages.ts';
+import AuthorSignature from '@components/ui/AuthorSignature.astro';
+import type { AuthorProfile } from '@constants/authors.ts';
 
 interface Props {
    slug: string;
@@ -44,9 +46,16 @@ interface Props {
    heroCaption?: string;
    // Etiqueta corta sobre el H1 (2026-11-23, EC3): párrafo, nunca encabezado.
    kicker?: string;
+   // Perfiles del registro de autores (2026-12-06): con al menos uno, la
+   // línea de autor es su firma (foto, nombre con enlace a /autor/<slug>/ y
+   // cargo) en vez del nombre suelto de la ficha.
+   authorProfiles?: AuthorProfile[];
+   reviewerProfiles?: AuthorProfile[];
 }
 const {
    kicker,
+   authorProfiles = [],
+   reviewerProfiles = [],
    slug,
    title,
    breadcrumbLabel,
@@ -99,6 +108,16 @@ const hasMobileOverride = mobileAuthor !== undefined || mobileReadingMinutes !==
       {heroCaption && <p class="mt-2 text-sm italic text-gray-500 dark:text-white/60">{heroCaption}</p>}
    </div>
 
+   {
+      authorProfiles.length > 0 ? (
+   <div class="relative z-10 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-600 dark:text-white/60">
+      {authorProfiles.map((a) => <AuthorSignature author={a} variant="inline" sectionName="autor_articulo" />)}
+      {reviewerProfiles.map((a) => <AuthorSignature author={a} variant="inline" prefix="Revisado por" sectionName="revisor_articulo" />)}
+      <span>
+         {publishDate} • {readingMinutes} minutos de lectura
+      </span>
+   </div>
+      ) : (
    <div class="relative z-10 mt-6 flex items-center gap-3 text-sm text-gray-600 dark:text-white/60">
       <span class="h-9 w-9 flex-shrink-0 rounded-full bg-purple_mv/15 dark:bg-white/10" aria-hidden="true"></span>
       {
@@ -118,4 +137,6 @@ const hasMobileOverride = mobileAuthor !== undefined || mobileReadingMinutes !==
          )
       }
    </div>
+      )
+   }
 </section>

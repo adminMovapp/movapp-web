@@ -1,0 +1,545 @@
+---
+// Fondo "neon glyphs" del hero de autor (/autor/<slug>/), 2026-12-08.
+// Inspirado en el efecto Neon Glyphs de reactbits.dev, pero implementación
+// propia en Canvas 2D (el original es WebGL2 de ~40 KB con licencia
+// MIT + Commons Clause; no se copió nada de su código):
+//   - Un plano 3D inclinado de símbolos neón que flota hacia arriba con
+//     perspectiva, se balancea solo y se inclina hacia el cursor.
+//   - SIN letras ni números (2026-12-08, a pedido: un campo de caracteres
+//     se lee como "hacker/código" y choca con lo que hace Movapp). Los
+//     símbolos hablan de protección y acompañamiento: escudo, escudo con
+//     check, candado, check, corazón, más destellos, puntos, anillos y
+//     cruces como "polvo" ambiente (los más frecuentes).
+//   - Glow: cada glifo es un sprite pre-renderizado con shadowBlur en un
+//     atlas (una sola vez por tema), así cada frame solo hace drawImage.
+//   - Parpadeo "neón" (glifos que se encienden a blanco con un leve split
+//     cian/fucsia), cambio ocasional de símbolo, foco de luz bajo el cursor y
+//     un anillo expansivo al hacer clic/tap fuera de enlaces y botones.
+//   - Paleta morada de la marca (purple_mv #8149E2) con acentos fucsia y
+//     cian para que se distinga del StarField del resto del sitio. En
+//     modo claro los glifos son tinta morada sin brillo aditivo.
+//
+// Mejora progresiva (skill Diseño): el <canvas> lo crea el script, así que
+// sin JS este div queda vacío (alto 0, nada que estilizar en no-js.css).
+// Rendimiento (skill Rendimiento): arranca después de "app:styles-ready" y
+// en requestIdleCallback (no compite con el LCP de la foto ni suma TBT),
+// se pausa fuera de pantalla y con la pestaña oculta, y con
+// prefers-reduced-motion pinta un único frame estático.
+//
+// Legibilidad: los elementos de la sección marcados con data-neon-quiet
+// (bloque de texto, barra de highlight) son "zonas de calma": ahí los
+// glifos se atenúan y no se encienden, para no competir con el H1 ni el copy.
+
+interface Props {
+   // Semilla: cada autor tiene su propia distribución de glifos.
+   id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div
+   class="neon-glyphs pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden"
+   data-neon-glyphs={id}
+   aria-hidden="true"
+>
+</div>
+
+<style>
+   /* Desvanece arriba (detrás del header) y abajo (costura con la sección
+      siguiente) para que el campo no termine en un corte duro. */
+   .neon-glyphs {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%);
+   }
+   .neon-glyphs :global(canvas) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+   }
+   .neon-glyphs :global(canvas.is-ready) {
+      opacity: 1;
+   }
+</style>
+
+<script>
+   // Símbolos en un viewBox de 24x24: trazo (stroke) o relleno (fill), y
+   // peso relativo de aparición. Los "de marca" (escudo, candado, check,
+   // corazón) son minoría a propósito: si dominan, el fondo se vuelve un
+   // patrón de iconos; el polvo ambiente es lo que da la textura de campo.
+   const SYMBOLS: { d: string; fill?: boolean; weight: number }[] = [
+      { d: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z', weight: 0.08 }, // escudo
+      { d: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z M9 12l2 2 4-4', weight: 0.08 }, // escudo con check
+      { d: 'M7 11h10a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 7 11z M8.5 11V8a3.5 3.5 0 0 1 7 0v3', weight: 0.07 }, // candado
+      { d: 'M5 12.5l4.5 4.5L19 7.5', weight: 0.08 }, // check
+      { d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', weight: 0.06 }, // corazón
+      { d: 'M12 4l1.8 6.2L20 12l-6.2 1.8L12 20l-1.8-6.2L4 12l6.2-1.8z', fill: true, weight: 0.17 }, // destello
+      { d: 'M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z', fill: true, weight: 0.2 }, // punto
+      { d: 'M12 6.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11z', weight: 0.13 }, // anillo
+      { d: 'M12 7v10M7 12h10', weight: 0.13 }, // cruz
+   ];
+   const SYMBOL_PATHS = SYMBOLS.map((s) => new Path2D(s.d));
+   function pickSymbol(rand: () => number) {
+      let r = rand();
+      for (let i = 0; i < SYMBOLS.length; i++) {
+         r -= SYMBOLS[i].weight;
+         if (r <= 0) return i;
+      }
+      return SYMBOLS.length - 1;
+   }
+   const CELL_PX = 96; // lado de cada sprite en el atlas
+   const GLYPH_PX = 54; // tamaño del glifo dentro del sprite (el resto es glow)
+   const ATLAS_COLS = 16;
+
+   // Paletas: [color, peso]. Índice 3 = fucsia y 4 = cian, reutilizados
+   // para el split cromático de los glifos encendidos.
+   const DARK_PALETTE: [string, number][] = [
+      ['#8149E2', 0.34],
+      ['#a78bfa', 0.26],
+      ['#c4b5fd', 0.18],
+      ['#e879f9', 0.13],
+      ['#67e8f9', 0.09],
+   ];
+   const LIGHT_PALETTE: [string, number][] = [
+      ['#8149E2', 0.36],
+      ['#6d28d9', 0.26],
+      ['#4c1d95', 0.18],
+      ['#a21caf', 0.12],
+      ['#0e7490', 0.08],
+   ];
+
+   const DEG = Math.PI / 180;
+   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+   function seededRandom(seedText: string) {
+      let h = 1779033703 ^ seedText.length;
+      for (let i = 0; i < seedText.length; i++) {
+         h = Math.imul(h ^ seedText.charCodeAt(i), 3432918353);
+         h = (h << 13) | (h >>> 19);
+      }
+      let a = h >>> 0;
+      return () => {
+         a = (a + 0x6d2b79f5) | 0;
+         let t = Math.imul(a ^ (a >>> 15), 1 | a);
+         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+   }
+
+   function isDark() {
+      return document.documentElement.classList.contains('dark');
+   }
+
+   // Atlas: una fila de sets por color de la paleta + un set "encendido".
+   function buildAtlas(dark: boolean) {
+      const palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
+      const rowsPerSet = Math.ceil(SYMBOLS.length / ATLAS_COLS);
+      const sets = palette.length + 1;
+      const atlas = document.createElement('canvas');
+      atlas.width = ATLAS_COLS * CELL_PX;
+      atlas.height = sets * rowsPerSet * CELL_PX;
+      const ctx = atlas.getContext('2d')!;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const scale = GLYPH_PX / 24;
+
+      for (let set = 0; set < sets; set++) {
+         const hot = set === palette.length;
+         const color = hot ? (dark ? '#f5f0ff' : '#8149E2') : palette[set][0];
+         ctx.fillStyle = color;
+         ctx.strokeStyle = color;
+         ctx.shadowColor = hot ? '#a78bfa' : color;
+         ctx.shadowBlur = dark ? (hot ? 26 : 16) : hot ? 12 : 0;
+         for (let c = 0; c < SYMBOLS.length; c++) {
+            const col = c % ATLAS_COLS;
+            const row = set * rowsPerSet + Math.floor(c / ATLAS_COLS);
+            ctx.save();
+            ctx.translate(col * CELL_PX + (CELL_PX - GLYPH_PX) / 2, row * CELL_PX + (CELL_PX - GLYPH_PX) / 2);
+            ctx.scale(scale, scale);
+            ctx.lineWidth = 2;
+            // Segunda pasada en oscuro: núcleo más sólido dentro del glow.
+            for (let pass = 0; pass < (dark ? 2 : 1); pass++) {
+               if (SYMBOLS[c].fill) ctx.fill(SYMBOL_PATHS[c]);
+               else ctx.stroke(SYMBOL_PATHS[c]);
+            }
+            ctx.restore();
+         }
+      }
+      return { atlas, rowsPerSet, hotSet: palette.length, weights: palette.map((p) => p[1]) };
+   }
+
+   interface Glyph {
+      u: number; // posición en el plano (columna, fija)
+      v: number; // posición en el plano (vertical, fluye hacia arriba)
+      w: number; // grosor del plano (profundidad)
+      ch: number;
+      set: number;
+      base: number; // brillo base
+      nextScramble: number;
+      bobPhase: number;
+      bobFreq: number;
+      beatPhase: number;
+      beat: number;
+      hot: boolean;
+   }
+
+   function mount(host: HTMLElement) {
+      const seed = host.dataset.neonGlyphs || 'movapp';
+      const section = host.parentElement ?? host;
+      const canvas = document.createElement('canvas');
+      host.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let dark = isDark();
+      let atlasInfo = buildAtlas(dark);
+      let glyphs: Glyph[] = [];
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let cell = 22;
+      let planeW = 0;
+      let planeH = 0;
+      let thickness = 0;
+      let baseTilt = 26;
+
+      // Puntero (coordenadas del canvas en CSS px) e inclinación con resorte.
+      let pointerX = -9999;
+      let pointerY = -9999;
+      let pointerActive = false;
+      let leanTargetX = 0;
+      let leanTargetY = 0;
+      let leanX = 0;
+      let leanY = 0;
+      let leanVX = 0;
+      let leanVY = 0;
+      const bursts: { x: number; y: number; t0: number }[] = [];
+      let quietRects: { l: number; t: number; r: number; b: number }[] = [];
+      const QUIET_PAD = 36;
+
+      function measureQuiet() {
+         const hr = host.getBoundingClientRect();
+         quietRects = Array.from(section.querySelectorAll<HTMLElement>('[data-neon-quiet]')).map((el) => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top };
+         });
+      }
+
+      // 1 lejos del texto, QUIET_MIN dentro, con borde suave de QUIET_PAD px.
+      function quietFactor(x: number, y: number, min: number) {
+         let f = 1;
+         for (let i = 0; i < quietRects.length; i++) {
+            const q = quietRects[i];
+            const dx = Math.max(q.l - x, 0, x - q.r);
+            const dy = Math.max(q.t - y, 0, y - q.b);
+            const d = Math.hypot(dx, dy);
+            if (d < QUIET_PAD) f = Math.min(f, min + (1 - min) * (d / QUIET_PAD));
+         }
+         return f;
+      }
+
+      let time = 0;
+      let last = 0;
+      let raf = 0;
+      let visible = true;
+      let started = false;
+
+      function pickSet(rand: () => number) {
+         const r = rand();
+         let acc = 0;
+         for (let i = 0; i < atlasInfo.weights.length; i++) {
+            acc += atlasInfo.weights[i];
+            if (r <= acc) return i;
+         }
+         return 0;
+      }
+
+      function layout() {
+         const rect = host.getBoundingClientRect();
+         const newW = Math.round(rect.width);
+         const newH = Math.round(rect.height);
+         if (!newW || !newH) return false;
+         const sizeChanged = Math.abs(newW - width) > 40 || Math.abs(newH - height) > 80 || glyphs.length === 0;
+         width = newW;
+         height = newH;
+         const mobile = width < 768;
+         dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
+         canvas.width = Math.round(width * dpr);
+         canvas.height = Math.round(height * dpr);
+         measureQuiet();
+
+         if (!sizeChanged) return true;
+
+         cell = mobile ? 18 : 22;
+         baseTilt = mobile ? 32 : 26;
+         // El plano se dibuja inclinado y con perspectiva: más grande que
+         // el viewport para que no se vean sus bordes.
+         planeW = width * 1.7;
+         planeH = height * 1.9;
+         thickness = cell * (mobile ? 9 : 12);
+
+         const rand = seededRandom(seed + ':' + Math.round(width / 100));
+         const cols = Math.floor(planeW / cell);
+         const rows = Math.floor(planeH / cell);
+         const density = mobile ? 0.1 : 0.09;
+         const count = Math.min(mobile ? 360 : 700, Math.round(cols * rows * density));
+         glyphs = [];
+         for (let i = 0; i < count; i++) {
+            const col = Math.floor(rand() * cols);
+            glyphs.push({
+               u: (col - cols / 2) * cell,
+               v: (rand() - 0.5) * planeH,
+               w: (Math.round(rand() * 8) / 8 - 0.5) * thickness,
+               ch: pickSymbol(rand),
+               set: pickSet(rand),
+               base: 0.22 + rand() * 0.5,
+               nextScramble: rand() * 3,
+               bobPhase: rand() * Math.PI * 2,
+               bobFreq: 0.6 + rand() * 0.9,
+               beatPhase: rand(),
+               beat: -1,
+               hot: false,
+            });
+         }
+         return true;
+      }
+
+      function drawSprite(set: number, ch: number, x: number, y: number, size: number) {
+         const col = ch % ATLAS_COLS;
+         const row = set * atlasInfo.rowsPerSet + Math.floor(ch / ATLAS_COLS);
+         ctx!.drawImage(atlasInfo.atlas, col * CELL_PX, row * CELL_PX, CELL_PX, CELL_PX, x - size / 2, y - size / 2, size, size);
+      }
+
+      function frame(dt: number, animate: boolean) {
+         const c = ctx!;
+         if (animate) time += dt;
+         const t = time;
+
+         // Resorte de la inclinación hacia el cursor.
+         const k = 18;
+         const damp = 7;
+         leanVX += ((leanTargetX - leanX) * k - leanVX * damp) * dt;
+         leanVY += ((leanTargetY - leanY) * k - leanVY * damp) * dt;
+         leanX += leanVX * dt;
+         leanY += leanVY * dt;
+
+         const tilt = (baseTilt + 4 * Math.sin(t * 0.17) + leanY * 3) * DEG;
+         const turn = (9 * Math.sin(t * 0.11) * 0.6 + leanX * 5) * DEG;
+         const cosT = Math.cos(tilt);
+         const sinT = Math.sin(tilt);
+         const cosR = Math.cos(turn);
+         const sinR = Math.sin(turn);
+         const D = Math.max(width, height) * 0.9; // distancia focal = escala 1 en el centro del plano
+         const cx = width / 2;
+         const cy = height * 0.48;
+         const maxR = Math.hypot(cx, cy);
+         const intro = reducedMotion.matches ? 1 : Math.min(1, t / 2.4);
+         const flow = cell * 0.55; // px de mundo por segundo
+         const spotR = width < 768 ? 90 : 130;
+
+         // Estela: en vez de borrar, se "desvanece" el frame anterior.
+         c.setTransform(dpr, 0, 0, dpr, 0, 0);
+         c.globalCompositeOperation = 'destination-out';
+         c.globalAlpha = 1;
+         c.fillStyle = animate ? 'rgba(0,0,0,0.42)' : '#000';
+         c.fillRect(0, 0, width, height);
+         c.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+
+         // Anillos de clic vivos.
+         for (let i = bursts.length - 1; i >= 0; i--) if (t - bursts[i].t0 > 1.6) bursts.splice(i, 1);
+
+         const halfH = planeH / 2;
+         for (let i = 0; i < glyphs.length; i++) {
+            const g = glyphs[i];
+            if (animate) {
+               g.v -= flow * dt;
+               if (g.v < -halfH) {
+                  g.v += planeH;
+                  g.ch = pickSymbol(Math.random);
+               }
+               if (t > g.nextScramble) {
+                  g.ch = pickSymbol(Math.random);
+                  g.nextScramble = t + 3 + Math.random() * 6;
+               }
+               // Parpadeo neón: en cada "beat" del glifo, una fracción se enciende.
+               const beat = Math.floor(t * 3.5 + g.beatPhase);
+               if (beat !== g.beat) {
+                  g.beat = beat;
+                  g.hot = Math.random() < 0.03;
+               }
+            }
+
+            const v = g.v + Math.sin(t * g.bobFreq + g.bobPhase) * cell * 0.12;
+            // Rotación del plano: tilt (eje X, la parte de arriba se aleja),
+            // luego turn (eje Y), y proyección en perspectiva.
+            const y1 = v * cosT - g.w * sinT;
+            const z1 = v * sinT + g.w * cosT;
+            const x2 = g.u * cosR + z1 * sinR;
+            const z2 = -g.u * sinR + z1 * cosR;
+            const Z = D + z2;
+            if (Z < D * 0.35) continue;
+            const s = D / Z;
+            const x = cx + x2 * s;
+            const y = cy + y1 * s;
+            const size = cell * s * (CELL_PX / GLYPH_PX);
+            if (x < -size || x > width + size || y < -size || y > height + size) continue;
+
+            // Niebla por profundidad: lo lejano se apaga.
+            let alpha = g.base * Math.min(1, Math.max(0, (s - 0.42) / 0.55));
+            if (alpha <= 0.01) continue;
+
+            // Aparición desde el centro.
+            if (intro < 1) {
+               const r = Math.hypot(x - cx, y - cy) / maxR;
+               alpha *= Math.min(1, Math.max(0, (intro * 1.5 - r) * 3));
+               if (alpha <= 0.01) continue;
+            }
+
+            const quiet = quietFactor(x, y, dark ? 0.12 : 0.08);
+            let hot = g.hot && quiet > 0.6;
+            let boost = 0;
+            if (pointerActive) {
+               const d = Math.hypot(x - pointerX, y - pointerY);
+               if (d < spotR) {
+                  boost = 1 - d / spotR;
+                  if (animate && boost > 0.55 && Math.random() < dt * 2) g.ch = pickSymbol(Math.random);
+               }
+            }
+            for (let b = 0; b < bursts.length; b++) {
+               const age = t - bursts[b].t0;
+               const radius = age * (width < 768 ? 420 : 620);
+               const d = Math.hypot(x - bursts[b].x, y - bursts[b].y);
+               const band = 1 - Math.abs(d - radius) / 46;
+               if (band > 0) {
+                  const life = 1 - age / 1.6;
+                  boost = Math.max(boost, band * life * 1.2);
+                  if (band * life > 0.45) hot = true;
+               }
+            }
+
+            alpha = Math.min(1, alpha + boost * 0.65);
+            if (hot) alpha = Math.min(1, alpha * 1.8 + 0.2);
+            alpha *= quiet + (1 - quiet) * boost * 0.5;
+            if (alpha <= 0.01) continue;
+            c.globalAlpha = alpha;
+            drawSprite(hot ? atlasInfo.hotSet : g.set, g.ch, x, y, size);
+
+            // Split cromático (fucsia/cian) en los glifos encendidos, solo en oscuro.
+            if (hot && dark) {
+               const off = Math.max(1, 1.6 * s);
+               c.globalAlpha = alpha * 0.45;
+               drawSprite(3, g.ch, x - off, y, size);
+               drawSprite(4, g.ch, x + off, y, size);
+            }
+         }
+         c.globalAlpha = 1;
+         c.globalCompositeOperation = 'source-over';
+      }
+
+      function loop(now: number) {
+         raf = 0;
+         const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+         last = now;
+         frame(dt, true);
+         schedule();
+      }
+
+      function schedule() {
+         if (raf || !visible || document.hidden || reducedMotion.matches) return;
+         raf = requestAnimationFrame(loop);
+      }
+
+      function stop() {
+         if (raf) cancelAnimationFrame(raf);
+         raf = 0;
+         last = 0;
+      }
+
+      function renderStatic() {
+         time = 6; // un instante "ya armado", sin intro
+         frame(0, false);
+      }
+
+      function start() {
+         if (started) return;
+         started = true;
+         if (!layout()) return;
+         canvas.classList.add('is-ready');
+         if (reducedMotion.matches) renderStatic();
+         else schedule();
+
+         new ResizeObserver(() => {
+            if (!layout()) return;
+            if (reducedMotion.matches) renderStatic();
+         }).observe(host);
+
+         new IntersectionObserver((entries) => {
+            visible = entries[0].isIntersecting;
+            if (visible) schedule();
+            else stop();
+         }).observe(host);
+
+         document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stop();
+            else schedule();
+         });
+
+         reducedMotion.addEventListener('change', () => {
+            if (reducedMotion.matches) {
+               stop();
+               renderStatic();
+            } else schedule();
+         });
+
+         // Cambio de tema sin recargar (toggle del header): reconstruir el atlas.
+         new MutationObserver(() => {
+            const nowDark = isDark();
+            if (nowDark === dark) return;
+            dark = nowDark;
+            atlasInfo = buildAtlas(dark);
+            if (reducedMotion.matches) renderStatic();
+         }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+         const toLocal = (e: PointerEvent) => {
+            const r = host.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+         };
+         section.addEventListener('pointermove', (e) => {
+            if (reducedMotion.matches) return;
+            const p = toLocal(e);
+            pointerX = p.x;
+            pointerY = p.y;
+            // En táctil no hay hover: solo se usa para el anillo del tap.
+            pointerActive = e.pointerType === 'mouse';
+            leanTargetX = (p.x / p.w - 0.5) * 2;
+            leanTargetY = (p.y / p.h - 0.5) * 2;
+         });
+         section.addEventListener('pointerleave', () => {
+            pointerActive = false;
+            leanTargetX = 0;
+            leanTargetY = 0;
+         });
+         section.addEventListener('pointerdown', (e) => {
+            if (reducedMotion.matches || e.button !== 0) return;
+            const target = e.target as Element | null;
+            if (target?.closest('a, button, input, textarea, select, label, [role="button"]')) return;
+            const p = toLocal(e);
+            bursts.push({ x: p.x, y: p.y, t0: time });
+            if (bursts.length > 4) bursts.shift();
+         });
+      }
+
+      const idle = (cb: () => void) =>
+         'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 200);
+      const boot = () => idle(start);
+      // "js" ya puesto = Tailwind ya cargó (o falló); si no, esperar la señal.
+      if (document.documentElement.classList.contains('js')) boot();
+      else document.addEventListener('app:styles-ready', boot, { once: true });
+   }
+
+   document.querySelectorAll<HTMLElement>('[data-neon-glyphs]').forEach(mount);
+</script>

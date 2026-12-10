@@ -1,0 +1,29 @@
+---
+// "Participaciones y referencias externas": una tarjeta informativa por
+// mención (medio · tipo + título), sin enlace (decisión 2026-12-08).
+import StarField from '@components/decorative/StarField.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import type { AuthorProfile } from '@constants/authors.ts';
+
+interface Props {
+   author: AuthorProfile;
+}
+const { author } = Astro.props;
+---
+
+<section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up">
+   <StarField id={`autor-participaciones-${author.slug}`} ambientCount={30} />
+   <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">Participaciones y referencias externas</h2>
+   <ul class="relative z-10 mt-6 space-y-4 md:mt-8">
+      {
+         author.mentions.map((m) => (
+            <li class={`rounded-2xl p-5 ${CARD_STYLE}`}>
+               <p class="text-xs text-gray-500 dark:text-white/60">
+                  {m.source} · {m.kind}
+               </p>
+               <h3 class="mt-2 text-base font-bold text-gray-900 dark:text-white md:text-lg">{m.title}</h3>
+            </li>
+         ))
+      }
+   </ul>
+</section>

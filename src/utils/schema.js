@@ -306,19 +306,23 @@ export function generateWebPageSchema(
    BreadcrumbList: items = [{ name, path }]; "Inicio" se agrega solo. Con
    `id` (la ruta de la página) el nodo lleva @id <url>#breadcrumb.
 */
-export function generateBreadcrumbSchema(items = [], request = null, { id } = {}) {
+// lastWithoutUrl (landings /autor/, 2026-12-07): el último elemento (la
+// página actual) sin "item", como en los documentos de schema de autores.
+export function generateBreadcrumbSchema(items = [], request = null, { id, lastWithoutUrl = false } = {}) {
    const cfg = getSiteConfig(request);
    const trail = [{ name: 'Inicio', path: '/' }, ...items];
    return prune({
       '@context': CONTEXT,
       '@type': 'BreadcrumbList',
       '@id': id ? nodeId(id, 'breadcrumb', cfg) : undefined,
-      itemListElement: trail.map((item, i) => ({
-         '@type': 'ListItem',
-         position: i + 1,
-         name: item.name,
-         item: abs(item.path, cfg),
-      })),
+      itemListElement: trail.map((item, i) =>
+         prune({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: item.name,
+            item: lastWithoutUrl && i === trail.length - 1 ? undefined : abs(item.path, cfg),
+         }),
+      ),
    });
 }
 
@@ -373,13 +377,104 @@ export function parseSpanishDate(text) {
 }
 
 /*
+   Person de un autor del blog (landings /autor/<slug>/, documentos "Schema
+   JSON-LD" de cada perfil, 2026-12-07). El @id es "<perfil>#person": el
+   ProfilePage lo declara completo (mainEntity) y cada BlogPosting lo
+   referencia con ese mismo @id. Un autor sin perfil publicado (sin `path`)
+   sale como Person con solo el nombre.
+*/
+function personRef({ name, path, jobTitle }, cfg) {
+   if (!path) return prune({ '@type': 'Person', name, jobTitle });
+   return prune({ '@type': 'Person', '@id': nodeId(path, 'person', cfg), name, url: abs(path, cfg), jobTitle });
+}
+
+/*
+   ProfilePage de un autor, con la estructura de los documentos "Schema
+   JSON-LD" (2026-12-07): ProfilePage (#profile) + Person (#person) +
+   BreadcrumbList (#breadcrumb, último elemento sin URL).
+   La relación con el blog va en ProfilePage.hasPart: el @id "#article" de
+   cada artículo escrito o revisado que la landing lista (el BlogPosting
+   completo lo declara la página del artículo, con author/reviewedBy
+   apuntando a este mismo Person).
+
+   person: { name, alternateName, honorificPrefix, image, jobTitle,
+             description, knowsAbout[], alumniOf[], credentials[], sameAs[] }
+   articles: { written: [{ path }], reviewed: [{ path }] }
+*/
+export function generateProfilePageGraph(
+   { path, name, breadcrumb, person, articles = { written: [], reviewed: [] } },
+   request = null,
+) {
+   const cfg = getSiteConfig(request);
+   const personId = nodeId(path, 'person', cfg);
+   const articlePaths = [...new Set([...articles.written, ...articles.reviewed].map((a) => a.path))];
+   return generateGraph([
+      prune({
+         '@context': CONTEXT,
+         '@type': 'ProfilePage',
+         '@id': nodeId(path, 'profile', cfg),
+         url: abs(path, cfg),
+         name,
+         inLanguage: cfg.site.language,
+         isPartOf: ref('/', 'website', cfg),
+         breadcrumb: ref(path, 'breadcrumb', cfg),
+         mainEntity: { '@id': personId },
+         hasPart: articlePaths.length ? articlePaths.map((p) => ({ '@id': nodeId(p, 'article', cfg) })) : undefined,
+      }),
+      prune({
+         '@context': CONTEXT,
+         '@type': 'Person',
+         '@id': personId,
+         name: person.name,
+         alternateName: person.alternateName,
+         honorificPrefix: person.honorificPrefix,
+         url: abs(path, cfg),
+         image: person.image,
+         jobTitle: person.jobTitle,
+         description: person.description,
+         worksFor: ref('/', 'organization', cfg),
+         knowsAbout: person.knowsAbout?.length ? person.knowsAbout : undefined,
+         alumniOf: person.alumniOf?.length
+            ? person.alumniOf.map((n) => ({ '@type': 'CollegeOrUniversity', name: n }))
+            : undefined,
+         hasCredential: person.credentials?.length
+            ? person.credentials.map((c) =>
+                 prune({
+                    '@type': 'EducationalOccupationalCredential',
+                    credentialCategory: c.category,
+                    name: c.name,
+                    identifier: c.identifier,
+                    recognizedBy: c.recognizedBy ? { '@type': c.recognizedBy.type, name: c.recognizedBy.name } : undefined,
+                 }),
+              )
+            : undefined,
+         sameAs: person.sameAs?.length ? person.sameAs : undefined,
+      }),
+      generateBreadcrumbSchema(breadcrumb, request, { id: path, lastWithoutUrl: true }),
+   ]);
+}
+
+/*
    BlogPosting: un artículo de /blog/<slug> (ver src/pages/blog/[articulo].astro
    y @constants/blogArticles.ts). Ruta dinámica, así que NO vive en
    PAGE_SCHEMA como el resto -- cada página arma su propio array con esta
    función y lo pasa por la prop `schema` del Layout.
 */
 export function generateBlogPostingSchema(
-   { headline, description, path, publishDate, publishedAt, modifiedAt, authorName, image, type = 'BlogPosting', about },
+   {
+      headline,
+      description,
+      path,
+      publishDate,
+      publishedAt,
+      modifiedAt,
+      authorName,
+      authors,
+      reviewers,
+      image,
+      type = 'BlogPosting',
+      about,
+   },
    request = null,
 ) {
    const cfg = getSiteConfig(request);
@@ -393,7 +488,7 @@ export function generateBlogPostingSchema(
       // NewsArticle para comunicados (2026-11-23, ficha del EC3 Cyber
       // Innovation Forum), BlogPosting para el resto.
       '@type': type,
-      '@id': `${abs(path, cfg)}#articulo`,
+      '@id': nodeId(path, 'article', cfg),
       headline,
       description,
       url: abs(path, cfg),
@@ -403,7 +498,11 @@ export function generateBlogPostingSchema(
       image,
       datePublished: iso,
       dateModified: modifiedAt ?? iso,
-      author: { '@type': 'Person', name: authorName },
+      // authors (2026-12-06, landings /autor/): [{ name, path? }]. Con
+      // `path` (perfil publicado) el Person lleva el mismo @id y url que el
+      // ProfilePage del autor, así Google une artículo y perfil. Sin
+      // authors, el nombre suelto de la ficha, como antes.
+      author: authors?.length ? authors.map((a) => personRef(a, cfg)) : { '@type': 'Person', name: authorName },
       // logo (2026-11-23, pedido por la ficha del EC3): el mismo del
       // Organization del Home; aplica a todos los artículos.
       publisher: {
@@ -412,7 +511,13 @@ export function generateBlogPostingSchema(
          url: cfg.canonicalUrl,
          logo: { '@type': 'ImageObject', url: cfg.logoUrl, width: org.logoWidth, height: org.logoHeight },
       },
-      mainEntityOfPage: { '@type': 'WebPage', '@id': abs(path, cfg) },
+      // reviewedBy es propiedad de WebPage (no de Article): el especialista
+      // que revisó el contenido se declara en la página del artículo.
+      mainEntityOfPage: prune({
+         '@type': 'WebPage',
+         '@id': abs(path, cfg),
+         reviewedBy: reviewers?.length ? reviewers.map((r) => personRef(r, cfg)) : undefined,
+      }),
       // Lo que el artículo cubre (p. ej. el Event de un comunicado). prune()
       // lo quita si no hay.
       about,

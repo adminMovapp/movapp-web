@@ -28,6 +28,7 @@ import BlogRelatedArticles from '@sections/blog/BlogRelatedArticles.astro';
 import BlogArticleCTA from '@sections/blog/BlogArticleCTA.astro';
 import { BLOG_ARTICLES, stripInline } from '@constants/blogArticles.ts';
 import { BLOG_IMAGES } from '@constants/blogImages.ts';
+import { authorHref, getAuthor, personJobTitle, type AuthorProfile } from '@constants/authors.ts';
 import { getSiteConfig } from '@utils/config.jsx';
 import { generateBlogPostingSchema, generateBreadcrumbSchema, generateFAQSchema } from '@utils/schema.js';
 
@@ -73,6 +74,13 @@ const coverImageUrl = coverSource
 // 2026-09-03: hallazgo de la auditoría de schema -- ninguno de los 27
 // artículos tenía BlogPosting, solo el Organization del fallback genérico.
 const articlePath = `/blog/${article.slug}/`;
+
+// Perfiles del registro de autores (2026-12-06, landings /autor/): firma con
+// enlace en el hero y al final, y Person con @id del perfil en el schema.
+const profilesOf = (slugs: string[] = []) => slugs.map(getAuthor).filter((a): a is AuthorProfile => Boolean(a));
+const authorProfiles = profilesOf(article.authors);
+const reviewerProfiles = profilesOf(article.reviewers);
+const schemaPerson = (a: AuthorProfile) => ({ name: a.name, jobTitle: personJobTitle(a), path: authorHref(a) });
 const articleSchema = [
    generateBlogPostingSchema(
       {
@@ -83,6 +91,8 @@ const articleSchema = [
          publishedAt: article.publishedAt,
          modifiedAt: article.modifiedAt,
          authorName: article.author,
+         authors: authorProfiles.map(schemaPerson),
+         reviewers: reviewerProfiles.map(schemaPerson),
          image: coverImageUrl,
          type: article.schemaType,
          about: article.schemaAbout,
@@ -132,6 +142,8 @@ const articleSchema = [
       heroAlt={article.heroAlt}
       heroCaption={article.heroCaption}
       kicker={article.kicker}
+      authorProfiles={authorProfiles}
+      reviewerProfiles={reviewerProfiles}
    />
    <BlogArticleBody
       slug={article.slug}
@@ -140,6 +152,8 @@ const articleSchema = [
       faqs={article.faqs}
       sourcesList={article.sourcesList}
       authorBio={article.authorBio}
+      authorProfiles={authorProfiles}
+      reviewerProfiles={reviewerProfiles}
       shareUrl={shareUrl}
       shareTitle={article.title}
    />

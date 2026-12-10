@@ -1,0 +1,522 @@
+---
+// "Artículos escritos por <nombre>" (y, si hay, "revisados por"): lista
+// DINÁMICA desde el blog (@utils/authorArticles.ts), más reciente primero.
+// Cada tarjeta: portada, firma, título (H3), fecha y "Ver noticia" (enlace
+// HTML rastreable, presente en el HTML inicial).
+//
+// Diseño (2026-12-08, a pedido): carrusel circular 3D inspirado en el
+// Circular Carousel de reactbits.dev -- implementación propia en vanilla JS +
+// transformaciones CSS 3D, sin dependencias ni código copiado:
+//   - Las tarjetas forman un anillo (cilindro) que avanza solo una tarjeta
+//     cada pocos segundos (pausa con hover/foco/interacción), se arrastra con
+//     mouse/dedo con inercia y se "imanta" a la tarjeta más cercana; flechas ←/→ (botones y teclado) y clic en una tarjeta lateral
+//     la trae al frente (solo la del frente navega al artículo).
+//   - Las tarjetas NO se curvan (el original parte cada tarjeta en franjas
+//     para doblarla): aquí llevan texto, y doblarlo lo vuelve ilegible.
+//   - Con pocos artículos (Erik: 3) el anillo se completa repitiendo las
+//     tarjetas hasta MIN_SLOTS; las copias son aria-hidden y sin tabulación,
+//     así lectores de pantalla y teclado solo recorren las originales.
+//
+// Mejora progresiva (skill Diseño): el HTML es la misma lista <ul> de
+// siempre con todos los enlaces; sin JS se ve como lista (no-js.css) y, con
+// JS pero un solo artículo, como la tarjeta sola. El anillo lo arma el
+// script agregando .cc-on a la sección cuando Tailwind ya cargó.
+import { getImage } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import { BLOG_IMAGES } from '@constants/blogImages.ts';
+import { CARD_STYLE } from '@constants/cardStyles';
+import type { AuthorArticle } from '@utils/authorArticles.ts';
+
+interface Props {
+   id: string;
+   heading: string;
+   intro?: string;
+   articles: AuthorArticle[];
+}
+const { id, heading, intro, articles } = Astro.props;
+
+const cards = await Promise.all(
+   articles.map(async (a) => {
+      const source = BLOG_IMAGES[a.slug];
+      const image = source ? await getImage({ src: source, width: 640 }) : null;
+      return { ...a, image: image?.src ?? null };
+   }),
+);
+const trackId = `${id}-track`;
+---
+
+{
+   cards.length > 0 && (
+      <section class="relative mx-auto my-section w-full max-w-5xl px-4" data-aos="fade-up" data-cc>
+         <StarField id={`autor-articulos-${id}`} ambientCount={35} />
+         <h2 class="relative z-10 text-2xl font-bold text-gray-900 dark:text-white md:text-4xl">{heading}</h2>
+         {intro && <p class="relative z-10 mt-3 text-sm text-gray-700 dark:text-white/80 md:text-base">{intro}</p>}
+
+         <div class="cc-viewport relative z-10 -mx-4 mt-6 md:mx-0 md:mt-8" role="region" aria-roledescription="carrusel" aria-label={heading} tabindex="-1">
+            <ul id={trackId} class="autor-articulos-track cc-ring flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:gap-6 md:px-0">
+               {cards.map((a) => (
+                  <li class={`cc-card flex w-[72%] flex-shrink-0 snap-start flex-col overflow-hidden rounded-2xl md:w-[calc((100%-3rem)/3)] ${CARD_STYLE}`}>
+                     {a.image ? (
+                        <img src={a.image} alt={a.title} width="640" height="400" class="aspect-[16/10] w-full object-cover" loading="lazy" draggable="false" />
+                     ) : (
+                        <div class="aspect-[16/10] w-full bg-purple_mv/10 dark:bg-white/5" aria-hidden="true" />
+                     )}
+                     <div class="flex flex-1 flex-col p-4">
+                        <p class="text-xs text-gray-500 dark:text-white/60">{a.author}</p>
+                        <h3 class="mt-2 text-base font-bold leading-snug text-gray-900 dark:text-white">{a.title}</h3>
+                        {a.displayDate && (
+                           <p class="mt-2 text-xs text-gray-500 dark:text-white/60">
+                              <time datetime={a.isoDate}>{a.displayDate}</time>
+                           </p>
+                        )}
+                        <a
+                           href={a.path}
+                           class="mt-auto inline-flex min-h-[44px] items-end pt-3 text-sm font-bold text-text_banner underline-offset-2 hover:underline"
+                           aria-label={`Ver noticia: ${a.title}`}
+                           data-section-name="articulos_autor"
+                           data-destination-type="internal_page"
+                           data-ga-event="select_content"
+                           data-content-type="blog_article"
+                           data-item-id={a.slug}
+                           draggable="false"
+                        >
+                           Ver noticia
+                        </a>
+                     </div>
+                  </li>
+               ))}
+            </ul>
+         </div>
+
+         {cards.length > 1 && (
+            <div class="cc-controls relative z-10 mt-4 hidden items-center justify-center gap-5" hidden>
+               <button
+                  type="button"
+                  class="cc-prev flex h-11 w-11 items-center justify-center rounded-full border border-purple_mv/25 text-gray-900 transition hover:border-purple_mv/60 hover:text-purple_mv dark:border-white/15 dark:text-white dark:hover:text-white"
+                  aria-label="Artículo anterior"
+                  aria-controls={trackId}
+               >
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6-6-6 6-6" />
+                  </svg>
+               </button>
+               <p class="cc-counter min-w-[4.5rem] text-center text-sm font-bold tabular-nums text-gray-700 dark:text-white/80" aria-hidden="true">
+                  01 / {String(cards.length).padStart(2, '0')}
+               </p>
+               <button
+                  type="button"
+                  class="cc-next flex h-11 w-11 items-center justify-center rounded-full border border-purple_mv/25 text-gray-900 transition hover:border-purple_mv/60 hover:text-purple_mv dark:border-white/15 dark:text-white dark:hover:text-white"
+                  aria-label="Artículo siguiente"
+                  aria-controls={trackId}
+               >
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+               </button>
+            </div>
+         )}
+      </section>
+   )
+}
+
+<style>
+   .autor-articulos-track {
+      scrollbar-width: none;
+   }
+   .autor-articulos-track::-webkit-scrollbar {
+      display: none;
+   }
+
+   /* ---- Anillo 3D (solo cuando el script lo activa con .cc-on) ---- */
+   .cc-on .cc-viewport {
+      position: relative;
+      perspective: 1800px;
+      overflow-x: clip;
+      touch-action: pan-y; /* el scroll vertical de la página sigue siendo del navegador */
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+   }
+   .cc-on .cc-viewport.is-dragging {
+      cursor: grabbing;
+   }
+   .cc-on .cc-ring {
+      position: absolute;
+      inset: 0;
+      display: block;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+      transform-style: preserve-3d;
+      will-change: transform;
+   }
+   .cc-on .cc-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      margin: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+   }
+   /* Desvanecido por profundidad: una capa del color de fondo de la página
+      encima de la tarjeta, NO "opacity" en la tarjeta. Bug real de Chrome:
+      una tarjeta 3D con opacity < 1 que se sale por el borde izquierdo de la
+      página no se pinta (en móvil desaparecía la tarjeta vecina izquierda). */
+   .cc-on .cc-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: #d1d5db; /* bg-gray-300 del <body> en modo claro */
+      opacity: var(--cc-fade, 0);
+      pointer-events: none;
+   }
+   :global(html.dark) .cc-on .cc-card::after {
+      background: #050505; /* bg del <body> en modo oscuro */
+   }
+   .cc-on .cc-controls {
+      display: flex;
+   }
+   @media (min-width: 768px) {
+      .cc-on .cc-viewport {
+         -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+         mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      }
+   }
+</style>
+
+<script>
+   const MIN_SLOTS = 8; // menos que esto y el "anillo" se ve como tarjetas sueltas
+   const AUTO_MS = 4500; // autoplay: avanza una tarjeta cada X ms y se detiene
+   const HOLD_MS = 6000; // pausa del autoplay tras interactuar
+   const SPRING_K = 90;
+   const SPRING_C = 2 * Math.sqrt(SPRING_K); // amortiguamiento crítico: sin rebote
+
+   // Autoplay por pasos (no giro continuo como el original) y sin inclinación
+   // del anillo: en reposo la tarjeta del frente queda con transformación
+   // neta nula, así su texto se ve nítido. Un giro continuo o un tilt dejan la
+   // tarjeta siempre ligeramente rotada y el navegador la rasteriza borrosa.
+
+   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+   const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
+   const pad = (n: number) => String(n).padStart(2, '0');
+
+   function mount(root: HTMLElement) {
+      const viewport = root.querySelector<HTMLElement>('.cc-viewport');
+      const ring = root.querySelector<HTMLElement>('.cc-ring');
+      if (!viewport || !ring) return;
+      const originals = Array.from(ring.children) as HTMLElement[];
+      const n = originals.length;
+      if (n < 2) return;
+
+      // Completar el anillo con copias inertes para teclado/lectores.
+      const reps = Math.ceil(MIN_SLOTS / n);
+      const items = [...originals];
+      for (let r = 1; r < reps; r++) {
+         originals.forEach((li) => {
+            const clone = li.cloneNode(true) as HTMLElement;
+            clone.setAttribute('aria-hidden', 'true');
+            clone.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+            ring.appendChild(clone);
+            items.push(clone);
+         });
+      }
+      const slots = items.length;
+      const step = 360 / slots;
+      root.classList.add('cc-on');
+      // Sin JS los botones no harían nada: llegan con el atributo hidden.
+      root.querySelector('.cc-controls')?.removeAttribute('hidden');
+
+      const counter = root.querySelector<HTMLElement>('.cc-counter');
+      let R = 0;
+
+      function measure() {
+         const w = viewport!.clientWidth;
+         const mobile = w < 640;
+         const cardW = mobile ? Math.min(240, w * 0.62) : 290;
+         items.forEach((li) => {
+            li.style.width = cardW + 'px';
+            li.style.height = 'auto';
+         });
+         const cardH = Math.max(...originals.map((li) => li.offsetHeight));
+         items.forEach((li) => (li.style.height = cardH + 'px'));
+         const gap = mobile ? 14 : 24;
+         R = Math.max((slots * (cardW + gap)) / (2 * Math.PI), cardW * 0.9);
+         viewport!.style.height = cardH + 32 + 'px';
+         items.forEach((li, i) => {
+            li.style.transform = `translate(-50%, -50%) rotateY(${i * step}deg) translateZ(${R}px)`;
+         });
+      }
+
+      // ---- estado de movimiento ----
+      let angle = 0;
+      let vel = 0;
+      let target = 0;
+      let dragging = false;
+      let hovering = false;
+      let holdUntil = 0;
+      let nextStepAt = performance.now() + AUTO_MS;
+      let visible = true;
+      let raf = 0;
+      let last = 0;
+      let wakeTimer = 0;
+      let active = -1;
+
+      const now = () => performance.now();
+      const nearest = (a: number) => Math.round(a / step) * step;
+      const autoOn = () => !reducedMotion.matches && !dragging && !hovering && !root.contains(document.activeElement);
+
+      function render() {
+         ring!.style.transform = `translateZ(${-R}px) rotateY(${-angle}deg)`;
+         for (let i = 0; i < slots; i++) {
+            const theta = wrap(i * step - angle);
+            const li = items[i];
+            const depth = (1 - Math.cos((theta * Math.PI) / 180)) / 2; // 0 al frente, 1 atrás
+            li.style.setProperty('--cc-fade', String(Math.min(1, depth * 1.6)));
+            li.style.pointerEvents = Math.abs(theta) < 70 ? 'auto' : 'none';
+         }
+         const slot = ((Math.round(angle / step) % slots) + slots) % slots;
+         const idx = slot % n;
+         if (idx !== active) {
+            active = idx;
+            if (counter) counter.textContent = `${pad(idx + 1)} / ${pad(n)}`;
+         }
+      }
+
+      function tick(t: number) {
+         raf = 0;
+         const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
+         last = t;
+         let moving = dragging;
+
+         if (!dragging) {
+            if (autoOn() && now() >= Math.max(nextStepAt, holdUntil)) {
+               target = nearest(target) + step;
+               nextStepAt = now() + AUTO_MS;
+            }
+            if (reducedMotion.matches) {
+               angle = target;
+               vel = 0;
+            } else {
+               const h = 1 / 240;
+               for (let s = 0; s < dt; s += h) {
+                  vel += (SPRING_K * (target - angle) - SPRING_C * vel) * h;
+                  angle += vel * h;
+               }
+            }
+            if (Math.abs(target - angle) > 0.004 || Math.abs(vel) > 0.03) moving = true;
+            else {
+               angle = target;
+               vel = 0;
+            }
+         }
+
+         render();
+         if (moving) schedule();
+         else {
+            last = 0;
+            // Dormir hasta el próximo paso del autoplay (sin pintar frames quietos).
+            clearTimeout(wakeTimer);
+            if (autoOn()) wakeTimer = window.setTimeout(schedule, Math.max(nextStepAt, holdUntil) - now() + 16);
+         }
+      }
+
+      function schedule() {
+         if (raf || !visible || document.hidden) return;
+         raf = requestAnimationFrame(tick);
+      }
+
+      function goTo(newTarget: number) {
+         target = newTarget;
+         holdUntil = now() + HOLD_MS;
+         schedule();
+      }
+      const stepBy = (d: number) => goTo(nearest(target) + d * step);
+      // Llevar una tarjeta (slot) al frente por el camino más corto.
+      const focusSlot = (slot: number) => goTo(angle + wrap(slot * step - angle));
+
+      // ---- interacción ----
+      root.querySelector('.cc-prev')?.addEventListener('click', () => stepBy(-1));
+      root.querySelector('.cc-next')?.addEventListener('click', () => stepBy(1));
+
+      root.addEventListener('keydown', (e) => {
+         if (e.key === 'ArrowRight') stepBy(1);
+         else if (e.key === 'ArrowLeft') stepBy(-1);
+         else return;
+         e.preventDefault();
+      });
+
+      // Tab hacia el enlace de una tarjeta que no está al frente: traerla.
+      viewport.addEventListener('focusin', (e) => {
+         const li = (e.target as Element).closest('.cc-card') as HTMLElement | null;
+         if (li) focusSlot(items.indexOf(li));
+      });
+      root.addEventListener('focusout', () => setTimeout(schedule, 0));
+
+      viewport.addEventListener('pointerenter', (e) => {
+         if (e.pointerType === 'mouse') hovering = true;
+      });
+      viewport.addEventListener('pointerleave', () => {
+         hovering = false;
+         nextStepAt = Math.max(nextStepAt, now() + 1500);
+         schedule();
+      });
+
+      let pressX = 0;
+      let pressY = 0;
+      let pressAngle = 0;
+      let pressId = -1;
+      let suppressClick = false;
+      const samples: { t: number; a: number }[] = [];
+
+      viewport.addEventListener('pointerdown', (e) => {
+         if (e.button !== 0) return;
+         pressId = e.pointerId;
+         pressX = e.clientX;
+         pressY = e.clientY;
+         pressAngle = angle;
+         suppressClick = false;
+         holdUntil = now() + HOLD_MS;
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+         if (e.pointerId !== pressId) return;
+         const dx = e.clientX - pressX;
+         const dy = e.clientY - pressY;
+         if (!dragging) {
+            if (Math.abs(dx) < 6) return;
+            if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+               pressId = -1; // gesto vertical: es scroll de la página
+               return;
+            }
+            dragging = true;
+            suppressClick = true;
+            vel = 0;
+            viewport.classList.add('is-dragging');
+            viewport.setPointerCapture(e.pointerId);
+            samples.length = 0;
+         }
+         angle = pressAngle - dx * (180 / (Math.PI * R));
+         samples.push({ t: now(), a: angle });
+         while (samples.length > 2 && now() - samples[0].t > 110) samples.shift();
+         render();
+      });
+
+      const release = (e: PointerEvent) => {
+         if (e.pointerId !== pressId) return;
+         pressId = -1;
+         if (!dragging) return;
+         dragging = false;
+         viewport.classList.remove('is-dragging');
+         let v = 0;
+         if (samples.length > 1) {
+            const a = samples[0];
+            const b = samples[samples.length - 1];
+            v = (b.a - a.a) / Math.max(0.016, (b.t - a.t) / 1000);
+         }
+         vel = Math.max(-1400, Math.min(1400, v));
+         goTo(nearest(angle + vel * 0.15)); // inercia: proyecta el giro y se imanta
+      };
+      viewport.addEventListener('pointerup', release);
+      viewport.addEventListener('pointercancel', release);
+      viewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+      // Clic: tras un arrastre no navega; en una tarjeta lateral la trae al
+      // frente en vez de navegar. Solo la tarjeta del frente abre el artículo.
+      viewport.addEventListener(
+         'click',
+         (e) => {
+            if (suppressClick) {
+               suppressClick = false;
+               e.preventDefault();
+               e.stopPropagation();
+               return;
+            }
+            const li = (e.target as Element).closest('.cc-card') as HTMLElement | null;
+            if (!li) return;
+            const slot = items.indexOf(li);
+            if (Math.abs(wrap(slot * step - angle)) > step / 2) {
+               e.preventDefault();
+               e.stopPropagation();
+               focusSlot(slot);
+            }
+         },
+         true,
+      );
+
+      // Trackpad: solo el desplazamiento horizontal mueve el anillo.
+      let wheelTimer = 0;
+      viewport.addEventListener(
+         'wheel',
+         (e) => {
+            if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+            e.preventDefault();
+            angle += e.deltaX * (180 / (Math.PI * R));
+            target = angle;
+            vel = 0;
+            holdUntil = now() + HOLD_MS;
+            render();
+            clearTimeout(wheelTimer);
+            wheelTimer = window.setTimeout(() => goTo(nearest(angle)), 140);
+         },
+         { passive: false },
+      );
+
+      new IntersectionObserver((entries) => {
+         visible = entries[0].isIntersecting;
+         if (visible) {
+            nextStepAt = Math.max(nextStepAt, now() + AUTO_MS);
+            schedule();
+         } else {
+            cancelAnimationFrame(raf);
+            clearTimeout(wakeTimer);
+            raf = 0;
+            last = 0;
+         }
+      }).observe(root);
+
+      // Entrada: la primera vez que el anillo se ve, gira 2 posiciones hasta
+      // su lugar (sin animación con prefers-reduced-motion).
+      const introObserver = new IntersectionObserver(
+         (entries) => {
+            if (!entries[0].isIntersecting) return;
+            introObserver.disconnect();
+            if (reducedMotion.matches || dragging || target !== 0) return;
+            angle = -2 * step;
+            vel = 0;
+            nextStepAt = now() + AUTO_MS;
+            render();
+            schedule();
+         },
+         { threshold: 0.35 },
+      );
+      introObserver.observe(viewport);
+
+      document.addEventListener('visibilitychange', () => {
+         if (!document.hidden) schedule();
+      });
+      reducedMotion.addEventListener('change', schedule);
+
+      let lastW = 0;
+      new ResizeObserver(() => {
+         const w = viewport.clientWidth;
+         if (w === lastW) return;
+         lastW = w;
+         measure();
+         render();
+      }).observe(viewport);
+
+      measure();
+      render();
+      schedule();
+   }
+
+   const boot = () => document.querySelectorAll<HTMLElement>('[data-cc]').forEach(mount);
+   // Medir las tarjetas requiere Tailwind ya cargado.
+   if (document.documentElement.classList.contains('js')) boot();
+   else document.addEventListener('app:styles-ready', boot, { once: true });
+</script>

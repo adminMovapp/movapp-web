@@ -1,0 +1,116 @@
+---
+// Plantilla de landing de autor/especialista/revisor -- /autor/<slug>/
+// (2026-12-06). Dar de alta un perfil = una entrada en @constants/authors.ts
+// (copy en @constants/author-profiles/<slug>.ts); nada que tocar aquí.
+//
+// SEO (brief de landings de autores):
+//   - Solo existen las rutas de perfiles activos (getStaticPaths). /autor/
+//     no tiene página -> 404 real, fuera de sitemap, breadcrumbs y enlaces.
+//   - 200, indexable, canonical autorreferente (Layout), en el sitemap
+//     (sitemapRoutes.ts) automáticamente.
+//   - Meta title, meta description, H1, OG y Twitter/X propios del perfil.
+//   - ProfilePage (hasPart -> artículos) + Person + BreadcrumbList en el
+//     HTML inicial: prerender, nada sale de una isla de React.
+import { getImage } from 'astro:assets';
+import Layout from '@layouts/Layout.astro';
+import AutorHero from '@sections/autor/AutorHero.astro';
+import AutorSobre from '@sections/autor/AutorSobre.astro';
+import AutorFormacion from '@sections/autor/AutorFormacion.astro';
+import AutorTrayectoria from '@sections/autor/AutorTrayectoria.astro';
+import AutorAreas from '@sections/autor/AutorAreas.astro';
+import AutorParticipaciones from '@sections/autor/AutorParticipaciones.astro';
+import AutorLabor from '@sections/autor/AutorLabor.astro';
+import AutorArticulos from '@sections/autor/AutorArticulos.astro';
+import AutorCTA from '@sections/autor/AutorCTA.astro';
+import AuthorSignature from '@components/ui/AuthorSignature.astro';
+import { ACTIVE_AUTHORS, authorPath, getAuthor, personJobTitle, type AuthorProfile } from '@constants/authors.ts';
+import { getAuthorArticles } from '@utils/authorArticles.ts';
+import { getSiteConfig } from '@utils/config.jsx';
+import { generateProfilePageGraph } from '@utils/schema.js';
+
+// Igual que el blog: el sitio corre en SSR, así que sin esto se ignora
+// getStaticPaths. Las rutas que no salen de aquí caen al 404 de Astro.
+export const prerender = true;
+
+export function getStaticPaths() {
+   return ACTIVE_AUTHORS.map((author) => ({ params: { autor: author.slug }, props: { author } }));
+}
+
+const { author } = Astro.props as { author: AuthorProfile };
+const siteConfig = getSiteConfig(Astro.request);
+const path = authorPath(author.slug);
+const absolute = (src: string) => new URL(src, siteConfig.canonicalUrl).href;
+
+// og:image a 1200x630 exactos: la fuente ya tiene esa medida, así que el
+// Image CDN no la deforma ni la encaja.
+const ogImageUrl = absolute((await getImage({ src: author.ogImage, width: 1200, height: 630, format: 'jpg' })).src);
+const photoUrl = absolute((await getImage({ src: author.photo, width: 800, height: 800, format: 'jpg' })).src);
+
+const articles = getAuthorArticles(author.slug);
+const relatedAuthors = author.relatedAuthors.map(getAuthor).filter((a): a is AuthorProfile => Boolean(a));
+// Breadcrumb con el nombre completo (wireframes: "Dalia Guadalupe Balderas López").
+const breadcrumbLabel = author.name;
+
+// Estructura y datos del documento "Schema JSON-LD" de cada perfil
+// (author.schema); nombre, url, foto y artículos salen de la landing.
+const schema = generateProfilePageGraph(
+   {
+      path,
+      name: author.metaTitle,
+      breadcrumb: [
+         { name: 'Blog', path: '/blog/' },
+         { name: breadcrumbLabel, path },
+      ],
+      person: {
+         name: author.name,
+         alternateName: author.schema.alternateName,
+         honorificPrefix: author.honorificPrefix,
+         image: photoUrl,
+         jobTitle: personJobTitle(author),
+         description: author.schema.description,
+         knowsAbout: author.schema.knowsAbout,
+         alumniOf: author.schema.alumniOf,
+         credentials: author.schema.credentials,
+         sameAs: [...new Set([author.linkedinUrl, ...author.schema.sameAs].filter(Boolean))],
+      },
+      articles,
+   },
+   Astro.request,
+);
+---
+
+<Layout
+   title={author.metaTitle}
+   description={author.metaDescription}
+   ogTitle={author.ogTitle}
+   ogDescription={author.ogDescription}
+   image={ogImageUrl}
+   imageAlt={author.ogImageAlt}
+   type="profile"
+   showGrid={false}
+   schema={schema}
+>
+   <AutorHero author={author} breadcrumbLabel={breadcrumbLabel} />
+   {author.about.length > 0 && <AutorSobre author={author} />}
+   {(author.credentials?.length ?? 0) > 0 && <AutorFormacion author={author} />}
+   {author.career.length > 0 && <AutorTrayectoria author={author} />}
+   {author.expertise.length > 0 && <AutorAreas author={author} />}
+   {author.mentions.length > 0 && <AutorParticipaciones author={author} />}
+   {author.work.length > 0 && <AutorLabor author={author} />}
+   <AutorArticulos id={`${author.slug}-escritos`} heading={author.articlesHeading} intro={author.articlesIntro} articles={articles.written} />
+   {
+      author.reviewedHeading && (
+         <AutorArticulos id={`${author.slug}-revisados`} heading={author.reviewedHeading} articles={articles.reviewed} />
+      )
+   }
+   {
+      relatedAuthors.length > 0 && (
+         <section class="relative mx-auto my-section w-full max-w-5xl space-y-4 px-4" data-aos="fade-up">
+            {relatedAuthors.map((a) => (
+               <AuthorSignature author={a} sectionName="otros_autores" />
+            ))}
+         </section>
+      )
+   }
+   <AutorCTA slug={author.slug} />
+</Layout>
