@@ -1,6 +1,14 @@
 ---
 import Layout from '@layouts/Layout.astro';
 
+// Prerenderizada a propósito (dic. 2026): las reglas `status = 410` de
+// netlify.toml son reescrituras con status distinto de 200, y Netlify solo las
+// resuelve contra un archivo estático del CDN. Mientras esta página era SSR,
+// ninguna regla 410 funcionó en producción (todas respondían el 404 genérico
+// de Netlify) aunque /410/ directo sí daba 410. Con el HTML en dist/410/,
+// Netlify lo sirve con el 410 de la regla. No quitar.
+export const prerender = true;
+
 // Contenido retirado permanentemente (migración desde el sitio WordPress
 // anterior): a diferencia de un 404, un 410 le dice a los buscadores que la
 // URL fue removida a propósito y no va a volver, para que dejen de

@@ -76,6 +76,9 @@ export const BLOG_HOME_SECTIONS = [
       // fijarse en la fecha lo habría desordenado en silencio. `date` es la
       // fecha corta que se muestra en la tarjeta (BlogCategorySection.astro).
       articles: [
+         // 2026-12-10: ¿Mastersol es confiable? (las 3 secciones suman ahora
+         // 31). La fecha (Diciembre 10, 2026) lo ordena primero sola.
+         { slug: 'mastersol-es-confiable', title: '¿Mastersol es confiable? Lo que dice la SBS de esta app de préstamos' },
          // 2026-11-23: comunicado del EC3 Cyber Innovation Forum (las 3
          // secciones suman ahora 30). La fecha (Noviembre 18, 2026) lo ordena
          // primero sola.

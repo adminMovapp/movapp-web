@@ -46,6 +46,10 @@ interface Props {
    heroCaption?: string;
    // Etiqueta corta sobre el H1 (2026-11-23, EC3): párrafo, nunca encabezado.
    kicker?: string;
+   // "Información verificada el <fecha>" debajo del H1 (2026-12-10,
+   // Mastersol). AAAA-MM-DD: es el modifiedAt (dateModified del schema), así
+   // la línea visible y el schema se actualizan juntos.
+   verifiedAt?: string;
    // Perfiles del registro de autores (2026-12-06): con al menos uno, la
    // línea de autor es su firma (foto, nombre con enlace a /autor/<slug>/ y
    // cargo) en vez del nombre suelto de la ficha.
@@ -67,8 +71,16 @@ const {
    subtitle,
    heroAlt,
    heroCaption,
+   verifiedAt,
 } = Astro.props;
 const hasMobileOverride = mobileAuthor !== undefined || mobileReadingMinutes !== undefined;
+
+// "2026-12-10" -> "10 de diciembre de 2026" (UTC: sin desfase de zona).
+const verifiedText = verifiedAt
+   ? new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+        new Date(`${verifiedAt}T00:00:00Z`),
+     )
+   : null;
 ---
 
 <section class="relative mx-auto max-w-3xl px-4 pt-16 text-center md:pt-8" data-aos="fade-up">
@@ -81,6 +93,14 @@ const hasMobileOverride = mobileAuthor !== undefined || mobileReadingMinutes !==
    <h1 class="relative z-10 mx-auto max-w-2xl text-3xl font-bold uppercase leading-tight text-gray-900 dark:text-white md:text-5xl">
       {title}
    </h1>
+
+   {
+      verifiedText && (
+         <p class="relative z-10 mt-3 text-sm text-gray-600 dark:text-white/60">
+            Información verificada el <time datetime={verifiedAt}>{verifiedText}</time>
+         </p>
+      )
+   }
 
    {subtitle && <p class="relative z-10 mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-white/70 md:text-xl">{subtitle}</p>}
 

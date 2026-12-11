@@ -47,6 +47,10 @@ export interface BlogArticle {
    publishedAt?: string;
    // dateModified del schema (AAAA-MM-DD). Sin esto, = datePublished.
    modifiedAt?: string;
+   // Línea "Información verificada el <modifiedAt>" debajo del H1 (2026-12-10,
+   // Mastersol). Usa modifiedAt: al actualizar el artículo basta con cambiar
+   // esa fecha para que cambien la línea y el dateModified juntos.
+   showVerifiedDate?: boolean;
    readingMinutes: number;
    // Override solo para móvil -- ver BlogArticleHero.astro. Opcional.
    mobileAuthor?: string;
@@ -64,8 +68,12 @@ export interface BlogArticle {
    // @type del artículo en el schema cuando la ficha pide uno distinto de
    // BlogPosting (p. ej. NewsArticle para un comunicado) y su nodo "about"
    // (p. ej. el Event del que trata). Solo datos visibles en la página.
-   schemaType?: 'BlogPosting' | 'NewsArticle';
+   // 'Article' (2026-12-10, ficha de Mastersol): la ficha lo pide así.
+   schemaType?: 'BlogPosting' | 'NewsArticle' | 'Article';
    schemaAbout?: Record<string, unknown>;
+   // inLanguage del schema cuando el artículo es de otro país (2026-12-10,
+   // Mastersol: "es-PE"). Sin esto, el del sitio ("es-MX").
+   inLanguage?: string;
    // Secciones de cuerpo -- cada una es un H2 opcional + una secuencia
    // ordenada de bloques (ver BlogArticleBody.astro).
    sections: {
@@ -79,6 +87,13 @@ export interface BlogArticle {
    // [enlace](href)); el schema la limpia a texto plano.
    faqHeading?: string;
    faqs?: { q: string; a: string }[];
+   // Secciones que la ficha pone DESPUÉS de las preguntas frecuentes (H2 +
+   // bloques, mismo formato que "sections"), 2026-12-10, Mastersol: "Si ya te
+   // están presionando" cierra el artículo tras las FAQ.
+   closingSections?: {
+      heading?: string;
+      blocks: BlogBlock[];
+   }[];
    // Lista "Fuentes" (H2 + viñetas) después de las preguntas frecuentes.
    sourcesList?: string[];
    authorBio: {
@@ -126,6 +141,7 @@ export type SeoArticleInput = Omit<
 import { findAuthorByName } from '@constants/authors.ts';
 import { BUEN_FIN_ARTICLE } from '@constants/blog-articles/buen-fin-apps-montadeudas.ts';
 import { EC3_FORUM_ARTICLE } from '@constants/blog-articles/ec3-cyber-innovation-forum-2026-europol.ts';
+import { MASTERSOL_ARTICLE } from '@constants/blog-articles/mastersol-es-confiable.ts';
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
 import { ART_001 } from '@constants/blog-articles/prestamax-es-confiable.ts';
 import { ART_002 } from '@constants/blog-articles/apps-prestamos-confiables.ts';
@@ -187,9 +203,9 @@ function blockText(block: BlogBlock): string[] {
 }
 
 // ~200 palabras por minuto (mismo criterio que el artículo de Octopus).
-function readingMinutesOf(input: Pick<SeoArticleInput, 'sections' | 'faqs'>): number {
+function readingMinutesOf(input: Pick<SeoArticleInput, 'sections' | 'faqs' | 'closingSections'>): number {
    const texts = [
-      ...input.sections.flatMap((s) => [s.heading ?? '', ...s.blocks.flatMap(blockText)]),
+      ...[...input.sections, ...(input.closingSections ?? [])].flatMap((s) => [s.heading ?? '', ...s.blocks.flatMap(blockText)]),
       ...(input.faqs ?? []).flatMap((f) => [f.q, f.a]),
    ];
    const words = stripInline(texts.join(' ')).split(/\s+/).filter(Boolean).length;
@@ -252,6 +268,16 @@ const ARTICLES: BlogArticle[] = [
    // 2026-11-23, comunicado del EC3 Cyber Innovation Forum: mismo criterio
    // que Buen Fin (ficha propia, Erik Mann de autor, su bio).
    { ...seoArticle(EC3_FORUM_ARTICLE), authorBio: OCTOPUS_ARTICLE.authorBio },
+   // 2026-12-10, Mastersol (Perú): mismo criterio (Erik Mann, su bio). El
+   // schema de la ficha usa el meta title (no el H1, más largo) como
+   // headline y como último nivel del BreadcrumbList; el breadcrumb visible
+   // lo sigue para no divergir del JSON-LD.
+   {
+      ...seoArticle(MASTERSOL_ARTICLE),
+      authorBio: OCTOPUS_ARTICLE.authorBio,
+      breadcrumbLabel: MASTERSOL_ARTICLE.metaTitle,
+      schemaHeadline: MASTERSOL_ARTICLE.metaTitle,
+   },
 ];
 
 // Títulos de "relacionados" = H1 vigente de cada artículo (fuente única).
