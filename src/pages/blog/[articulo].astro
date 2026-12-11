@@ -96,6 +96,7 @@ const articleSchema = [
          image: coverImageUrl,
          type: article.schemaType,
          about: article.schemaAbout,
+         inLanguage: article.inLanguage,
       },
       Astro.request,
    ),
@@ -140,6 +141,7 @@ const articleSchema = [
       mobileReadingMinutes={article.mobileReadingMinutes}
       subtitle={article.subtitle}
       heroAlt={article.heroAlt}
+      verifiedAt={article.showVerifiedDate ? article.modifiedAt : undefined}
       heroCaption={article.heroCaption}
       kicker={article.kicker}
       authorProfiles={authorProfiles}
@@ -150,6 +152,7 @@ const articleSchema = [
       sections={article.sections}
       faqHeading={article.faqHeading}
       faqs={article.faqs}
+      closingSections={article.closingSections}
       sourcesList={article.sourcesList}
       authorBio={article.authorBio}
       authorProfiles={authorProfiles}

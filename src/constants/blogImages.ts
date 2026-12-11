@@ -52,8 +52,13 @@ import ImgBuenFinAppsMontadeudas from '@assets/blog-buen-fin-apps-montadeudas.we
 // 16:10 recorta ~5% por lado (el texto de la izquierda queda dentro); el
 // og:image 1200x630 sale encajado, sin recorte.
 import ImgEc3CyberInnovationForum2026 from '@assets/blog-ec3-cyber-innovation-forum-2026-europol.webp';
+// 2026-12-10, ¿Mastersol es confiable?: entregada como "¿Mastersol es
+// confiable.png" (1024x683, 3:2, misma proporción que Buen Fin), convertida
+// a .webp con el patrón blog-<slug>.
+import ImgMastersolEsConfiable from '@assets/blog-mastersol-es-confiable.webp';
 
 export const BLOG_IMAGES: Record<string, ImageMetadata> = {
+   'mastersol-es-confiable': ImgMastersolEsConfiable,
    'ec3-cyber-innovation-forum-2026-europol': ImgEc3CyberInnovationForum2026,
    'buen-fin-apps-montadeudas': ImgBuenFinAppsMontadeudas,
    'historia-movapp': ImgHistoriaMovapp,
