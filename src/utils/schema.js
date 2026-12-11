@@ -474,6 +474,7 @@ export function generateBlogPostingSchema(
       image,
       type = 'BlogPosting',
       about,
+      inLanguage,
    },
    request = null,
 ) {
@@ -492,7 +493,8 @@ export function generateBlogPostingSchema(
       headline,
       description,
       url: abs(path, cfg),
-      inLanguage: cfg.site.language,
+      // inLanguage propio (2026-12-10, Mastersol: "es-PE"); si no, el del sitio.
+      inLanguage: inLanguage ?? cfg.site.language,
       // URL absoluta de la imagen destacada (la resuelve [articulo].astro con
       // getImage); prune() la quita si el artículo no tiene imagen.
       image,

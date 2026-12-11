@@ -169,13 +169,15 @@
 # Mastersol, Lecredi y gota-a-gota: antes sin redirección (pendientes de
 # contenido propio); la auditoría CS-011/CS-015 (oct. 2026) les fija destino
 # en el mapa de migración, así que ya no quedan como 404.
-# Mastersol: destino cambiado de /blog/mexdin-llama-contactos/ a
-# /blog/como-identificar-apps-montadeudas/ ("Limpieza de URLs heredadas",
-# Tarea 2, 4 dic. 2026). Lecredi se queda como está hasta que Contenido
-# publique su artículo.
+# Mastersol: iba por error a /blog/mexdin-llama-contactos/; ahora a su propio
+# artículo, /blog/mastersol-es-confiable/ (ficha del artículo, [EM3], 10 dic.
+# 2026). Reemplaza el destino intermedio /blog/como-identificar-apps-montadeudas/
+# que pedía "Limpieza de URLs heredadas", Tarea 2 (4 dic. 2026), cuando el
+# artículo todavía no existía. Lecredi se queda como está hasta que
+# Contenido publique su artículo.
 [[redirects]]
   from = "/sacaste-prestamo-con-mastersol-y-ahora-te-molestan/"
-  to = "/blog/como-identificar-apps-montadeudas/"
+  to = "/blog/mastersol-es-confiable/"
   status = 301
 
 [[redirects]]
