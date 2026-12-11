@@ -141,6 +141,7 @@ export type SeoArticleInput = Omit<
 import { findAuthorByName } from '@constants/authors.ts';
 import { BUEN_FIN_ARTICLE } from '@constants/blog-articles/buen-fin-apps-montadeudas.ts';
 import { EC3_FORUM_ARTICLE } from '@constants/blog-articles/ec3-cyber-innovation-forum-2026-europol.ts';
+import { LECREDI_ARTICLE } from '@constants/blog-articles/lecredi-es-confiable.ts';
 import { MASTERSOL_ARTICLE } from '@constants/blog-articles/mastersol-es-confiable.ts';
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
 import { ART_001 } from '@constants/blog-articles/prestamax-es-confiable.ts';
@@ -278,6 +279,9 @@ const ARTICLES: BlogArticle[] = [
       breadcrumbLabel: MASTERSOL_ARTICLE.metaTitle,
       schemaHeadline: MASTERSOL_ARTICLE.metaTitle,
    },
+   // 2026-12-11, LeCredi (Perú): mismo criterio que Mastersol. Su H1 ya es
+   // igual al meta title, así que no necesita override de breadcrumb/headline.
+   { ...seoArticle(LECREDI_ARTICLE), authorBio: OCTOPUS_ARTICLE.authorBio },
 ];
 
 // Títulos de "relacionados" = H1 vigente de cada artículo (fuente única).
