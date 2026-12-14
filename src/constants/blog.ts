@@ -76,6 +76,16 @@ export const BLOG_HOME_SECTIONS = [
       // fijarse en la fecha lo habría desordenado en silencio. `date` es la
       // fecha corta que se muestra en la tarjeta (BlogCategorySection.astro).
       articles: [
+         // 2026-12-11: ¿LeCredi es confiable? (las 3 secciones suman ahora
+         // 32). La fecha (Diciembre 14, 2026) lo ordena primero sola.
+         { slug: 'lecredi-es-confiable', title: '¿LeCredi es confiable? Lo que sabemos de esta app en Perú' },
+         // 2026-12-11: Joint ESAs Consumer Protection Day 2026 (las 3
+         // secciones suman ahora 33). Su fecha (Diciembre 2, 2026) lo ordena
+         // sola después de Mastersol y antes del EC3.
+         {
+            slug: 'joint-esas-consumer-protection-day-roma',
+            title: 'Joint ESAs Consumer Protection Day 2026: MOVAPP asistió en Roma al foro de las autoridades financieras europeas',
+         },
          // 2026-12-10: ¿Mastersol es confiable? (las 3 secciones suman ahora
          // 31). La fecha (Diciembre 10, 2026) lo ordena primero sola.
          { slug: 'mastersol-es-confiable', title: '¿Mastersol es confiable? Lo que dice la SBS de esta app de préstamos' },
