@@ -474,6 +474,7 @@ export function generateBlogPostingSchema(
       image,
       type = 'BlogPosting',
       about,
+      mentions,
       inLanguage,
    },
    request = null,
@@ -523,6 +524,8 @@ export function generateBlogPostingSchema(
       // Lo que el artículo cubre (p. ej. el Event de un comunicado). prune()
       // lo quita si no hay.
       about,
+      // Personas o entidades nombradas en el cuerpo (2026-12-11, Joint ESAs).
+      mentions: mentions?.length ? mentions : undefined,
    });
 }
 

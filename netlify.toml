@@ -173,8 +173,10 @@
 # artículo, /blog/mastersol-es-confiable/ (ficha del artículo, [EM3], 10 dic.
 # 2026). Reemplaza el destino intermedio /blog/como-identificar-apps-montadeudas/
 # que pedía "Limpieza de URLs heredadas", Tarea 2 (4 dic. 2026), cuando el
-# artículo todavía no existía. Lecredi se queda como está hasta que
-# Contenido publique su artículo.
+# artículo todavía no existía.
+# Lecredi: iba a /blog/lista-montadeudas/ mientras no había artículo; ahora a
+# /blog/lecredi-es-confiable/ (ficha del artículo, [EM3], 11 dic. 2026: la URL
+# vieja todavía posiciona en Google para esa búsqueda).
 [[redirects]]
   from = "/sacaste-prestamo-con-mastersol-y-ahora-te-molestan/"
   to = "/blog/mastersol-es-confiable/"
@@ -232,7 +234,7 @@
 
 [[redirects]]
   from = "/lecredi-es-confiable/"
-  to = "/blog/lista-montadeudas/"
+  to = "/blog/lecredi-es-confiable/"
   status = 301
 
 [[redirects]]
@@ -311,6 +313,19 @@
 [[redirects]]
   from = "/ec3-cyber-innovation-forum-2026-europol/"
   to = "/blog/ec3-cyber-innovation-forum-2026-europol/"
+  status = 301
+
+# Joint ESAs Consumer Protection Day 2026 (11 dic. 2026): la ficha da como
+# slug /joint-esas-consumer-protection-day-roma/ y su schema otra variante
+# con "2026"; las dos, en la raíz (formato WordPress), van al artículo.
+[[redirects]]
+  from = "/joint-esas-consumer-protection-day-roma/"
+  to = "/blog/joint-esas-consumer-protection-day-roma/"
+  status = 301
+
+[[redirects]]
+  from = "/joint-esas-consumer-protection-day-2026-roma/"
+  to = "/blog/joint-esas-consumer-protection-day-roma/"
   status = 301
 
 [[redirects]]
