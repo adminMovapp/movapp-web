@@ -178,30 +178,64 @@ const bodyParts: ({ heading?: string; blocks: BlogBlock[] } | null)[] = [...sect
                   ) : block.type === 'table' ? (
                      // Scroll horizontal propio en móvil: la tabla nunca
                      // empuja el ancho de la página (estándar mobile-first).
-                     <div class="overflow-x-auto rounded-2xl border border-purple_mv/25 dark:border-white/10">
-                        <table class="w-full min-w-[32rem] border-collapse text-left text-sm md:text-base">
-                           <thead class="bg-purple_mv/[0.08] dark:bg-purple_mv/[0.15]">
-                              <tr>
-                                 {block.head.map((cell) => (
-                                    <th scope="col" class="px-3 py-2 font-bold text-text_banner">
-                                       <BlogInline text={cell} />
-                                    </th>
+                     // Sin "head" (ficha de 2 columnas, 2026-12-11): la
+                     // primera celda de cada fila es <th scope="row"> y no
+                     // lleva ancho mínimo, cabe en 375px sin scroll.
+                     <div class="space-y-2">
+                        {block.label && <p class="text-left text-xs font-bold uppercase tracking-wider text-text_banner">{block.label}</p>}
+                        <div class="overflow-x-auto rounded-2xl border border-purple_mv/25 dark:border-white/10">
+                           <table class:list={['w-full border-collapse text-left text-sm md:text-base', block.head && 'min-w-[32rem]']}>
+                              {block.head && (
+                                 <thead class="bg-purple_mv/[0.08] dark:bg-purple_mv/[0.15]">
+                                    <tr>
+                                       {block.head.map((cell) => (
+                                          <th scope="col" class="px-3 py-2 font-bold text-text_banner">
+                                             <BlogInline text={cell} />
+                                          </th>
+                                       ))}
+                                    </tr>
+                                 </thead>
+                              )}
+                              <tbody>
+                                 {block.rows.map((row, r) => (
+                                    <tr class:list={['align-top', (block.head || r > 0) && 'border-t border-purple_mv/15 dark:border-white/10']}>
+                                       {row.map((cell, c) =>
+                                          !block.head && c === 0 ? (
+                                             <th scope="row" class="w-1/3 bg-purple_mv/[0.08] px-3 py-2 font-bold text-text_banner dark:bg-purple_mv/[0.15]">
+                                                <BlogInline text={cell} />
+                                             </th>
+                                          ) : (
+                                             <td class="px-3 py-2">
+                                                <BlogInline text={cell} />
+                                             </td>
+                                          ),
+                                       )}
+                                    </tr>
                                  ))}
-                              </tr>
-                           </thead>
-                           <tbody>
-                              {block.rows.map((row) => (
-                                 <tr class="border-t border-purple_mv/15 align-top dark:border-white/10">
-                                    {row.map((cell) => (
-                                       <td class="px-3 py-2">
-                                          <BlogInline text={cell} />
-                                       </td>
-                                    ))}
-                                 </tr>
-                              ))}
-                           </tbody>
-                        </table>
+                              </tbody>
+                           </table>
+                        </div>
+                        {block.note && (
+                           <p class="text-left text-sm italic text-gray-500 dark:text-white/60">
+                              <BlogInline text={block.note} />
+                           </p>
+                        )}
                      </div>
+                  ) : block.type === 'quote' ? (
+                     // Cita destacada (2026-12-11, Joint ESAs): atribución en
+                     // <cite> debajo, en texto pequeño.
+                     <figure class="rounded-r-2xl border-l-4 border-purple_mv py-1 pl-4 text-left">
+                        <blockquote class="text-lg italic text-text_banner md:text-xl">
+                           <p>
+                              <BlogInline text={block.text} />
+                           </p>
+                        </blockquote>
+                        {block.cite && (
+                           <figcaption class="mt-2 text-sm text-gray-500 dark:text-white/60">
+                              <cite class="not-italic">{block.cite}</cite>
+                           </figcaption>
+                        )}
+                     </figure>
                   ) : block.type === 'faqAccordion' ? (
                      // Mismo componente de FAQs del resto del sitio, en modo
                      // "embedded" (ancho/fondo los pone este cuerpo).

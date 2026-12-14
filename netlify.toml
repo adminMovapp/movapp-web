@@ -315,6 +315,19 @@
   to = "/blog/ec3-cyber-innovation-forum-2026-europol/"
   status = 301
 
+# Joint ESAs Consumer Protection Day 2026 (11 dic. 2026): la ficha da como
+# slug /joint-esas-consumer-protection-day-roma/ y su schema otra variante
+# con "2026"; las dos, en la raíz (formato WordPress), van al artículo.
+[[redirects]]
+  from = "/joint-esas-consumer-protection-day-roma/"
+  to = "/blog/joint-esas-consumer-protection-day-roma/"
+  status = 301
+
+[[redirects]]
+  from = "/joint-esas-consumer-protection-day-2026-roma/"
+  to = "/blog/joint-esas-consumer-protection-day-roma/"
+  status = 301
+
 [[redirects]]
   from = "/nuestro-servicio/"
   to = "/el-hack/"

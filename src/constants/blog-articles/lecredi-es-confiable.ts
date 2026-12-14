@@ -1,4 +1,5 @@
-// "¿LeCredi es confiable? Lo que sabemos de esta app en Perú" (2026-12-11).
+// "¿LeCredi es confiable? Lo que sabemos de esta app en Perú" (2026-12-11,
+// publicación fijada para el 14 de diciembre de 2026).
 // Fuente: "LeCredi es confiable - Peru - MOVAPP.pdf" (texto editorial íntegro
 // + comentarios de implementación [EM1]-[EM57] + schema). Copy verbatim:
 // H1/H2/H3, <strong>, listas UL/OL, la tabla ([EM17]) y los enlaces tal cual
@@ -10,8 +11,8 @@
 // - Aquí H1 = meta title, así que headline y breadcrumb salen del H1 sin
 //   override.
 // - Fechas: la ficha trae 2026-12-05 (schema) y "diciembre 8, 2026" (línea
-//   de autor) y pide la fecha real de publicación; se usa la del día en que
-//   se implementó. Si se publica otro día, cambiar publishDate y modifiedAt.
+//   de autor) y pide la fecha real de publicación: 14 de diciembre de 2026,
+//   a pedido. Si se publica otro día, cambiar publishDate y modifiedAt.
 //   Al actualizar el artículo, cambiar modifiedAt (mueve también la línea
 //   "Información verificada el…" bajo el H1).
 // - "Si ya te están presionando" va DESPUÉS de las preguntas frecuentes en
@@ -27,9 +28,9 @@ export const LECREDI_ARTICLE: SeoArticleInput = {
    metaDescription:
       'LeCredi está inscrita en la SBS, pero hay usuarios que denuncian amenazas. Qué significa ese registro, qué pasa si no pagas y dónde denunciar en Perú.',
    author: 'Erik Mann',
-   publishDate: 'Diciembre 11, 2026',
-   modifiedAt: '2026-12-11',
-   // "Información verificada el 11 de diciembre de 2026" bajo el H1 (sale de
+   publishDate: 'Diciembre 14, 2026',
+   modifiedAt: '2026-12-14',
+   // "Información verificada el 14 de diciembre de 2026" bajo el H1 (sale de
    // modifiedAt). Al actualizar el artículo, cambiar solo modifiedAt.
    showVerifiedDate: true,
    heroAlt: 'Hombre preocupado al ver que la app de préstamos LeCredi pide acceso a sus fotos y contactos',

@@ -71,6 +71,9 @@ export interface BlogArticle {
    // 'Article' (2026-12-10, ficha de Mastersol): la ficha lo pide así.
    schemaType?: 'BlogPosting' | 'NewsArticle' | 'Article';
    schemaAbout?: Record<string, unknown>;
+   // "mentions" del schema (2026-12-11, Joint ESAs: Petra Hielkema y Carlo
+   // Comporti). Solo personas o entidades que se nombran en el cuerpo.
+   schemaMentions?: Record<string, unknown>[];
    // inLanguage del schema cuando el artículo es de otro país (2026-12-10,
    // Mastersol: "es-PE"). Sin esto, el del sitio ("es-MX").
    inLanguage?: string;
@@ -122,7 +125,14 @@ export type BlogBlock =
    | { type: 'callout'; text: string; title?: string }
    // Tabla con encabezado (registro SIPRES, comparativas) -- 2026-11-10.
    // Celdas con la misma sintaxis inline del cuerpo.
-   | { type: 'table'; head: string[]; rows: string[][] }
+   // Sin "head" (2026-12-11, Joint ESAs: bloque de perfil de Petra
+   // Hielkema): tabla de ficha de 2 columnas, la primera celda de cada fila
+   // es su encabezado (<th scope="row">). "label": etiqueta pequeña arriba
+   // ("PERFIL"); "note": línea pequeña debajo ("Fuente: EIOPA.").
+   | { type: 'table'; head?: string[]; rows: string[][]; label?: string; note?: string }
+   // Cita destacada (<blockquote>) con su atribución en <cite> debajo
+   // (2026-12-11, Joint ESAs: conferencia de Carlo Comporti).
+   | { type: 'quote'; text: string; cite?: string }
    // Preguntas frecuentes con el diseño de FAQAccordion.astro (tarjetas,
    // giro de entrada y estela), 2026-11-17, artículo del Buen Fin. "title"
    // es el H2 de la sección y cada "q" un H3. A diferencia del campo "faqs"
@@ -141,6 +151,7 @@ export type SeoArticleInput = Omit<
 import { findAuthorByName } from '@constants/authors.ts';
 import { BUEN_FIN_ARTICLE } from '@constants/blog-articles/buen-fin-apps-montadeudas.ts';
 import { EC3_FORUM_ARTICLE } from '@constants/blog-articles/ec3-cyber-innovation-forum-2026-europol.ts';
+import { JOINT_ESAS_ARTICLE } from '@constants/blog-articles/joint-esas-consumer-protection-day-roma.ts';
 import { LECREDI_ARTICLE } from '@constants/blog-articles/lecredi-es-confiable.ts';
 import { MASTERSOL_ARTICLE } from '@constants/blog-articles/mastersol-es-confiable.ts';
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
@@ -195,7 +206,9 @@ function blockText(block: BlogBlock): string[] {
       case 'sources':
          return block.items;
       case 'table':
-         return [...block.head, ...block.rows.flat()];
+         return [block.label ?? '', ...(block.head ?? []), ...block.rows.flat(), block.note ?? ''];
+      case 'quote':
+         return [block.text, block.cite ?? ''];
       case 'faqAccordion':
          return [block.title, ...block.items.flatMap((item) => [item.q, item.a])];
       default:
@@ -282,6 +295,14 @@ const ARTICLES: BlogArticle[] = [
    // 2026-12-11, LeCredi (Perú): mismo criterio que Mastersol. Su H1 ya es
    // igual al meta title, así que no necesita override de breadcrumb/headline.
    { ...seoArticle(LECREDI_ARTICLE), authorBio: OCTOPUS_ARTICLE.authorBio },
+   // 2026-12-11, Joint ESAs Consumer Protection Day (Roma): mismo criterio
+   // que EC3. El schema de la ficha usa el title SEO como headline; el
+   // breadcrumb se queda con el H1 (la ficha no trae BreadcrumbList).
+   {
+      ...seoArticle(JOINT_ESAS_ARTICLE),
+      authorBio: OCTOPUS_ARTICLE.authorBio,
+      schemaHeadline: JOINT_ESAS_ARTICLE.metaTitle,
+   },
 ];
 
 // Títulos de "relacionados" = H1 vigente de cada artículo (fuente única).
