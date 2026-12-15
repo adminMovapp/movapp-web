@@ -26,11 +26,16 @@ export interface BlogCategoryPage {
    intro: string;
    recentArticles: BlogCategoryArticle[];
    oldArticles: BlogCategoryArticle[];
+   // true = categoría publicada y aprobada por SEO para indexarse: entra a
+   // /sitemap-categories.xml (ver sitemapRoutes.ts). Las "en espera" lo
+   // dejan sin poner.
+   inSitemap?: boolean;
 }
 
 export const BLOG_CATEGORY_PAGES: BlogCategoryPage[] = [
    {
       categorySlug: 'evaluaciones',
+      inSitemap: true,
       h1: 'Evaluaciones de apps y lista negra',
       intro: 'Revisa nuestro listado actualizado de apps fraudulentas e ilegales. Analizamos cada plataforma para que sepas cuáles evitar y cuáles sí son seguras.',
       recentArticles: [

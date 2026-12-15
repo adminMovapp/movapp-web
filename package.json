@@ -13,7 +13,8 @@
       "check": "astro check",
       "sync": "astro sync",
       "format": "prettier --write .",
-      "check:headers": "node scripts/check-security-headers.mjs"
+      "check:headers": "node scripts/check-security-headers.mjs",
+      "check:sitemaps": "node scripts/check-sitemaps.mjs"
    },
    "dependencies": {
       "@astrojs/check": "^0.9.9",
