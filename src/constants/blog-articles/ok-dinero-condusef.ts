@@ -11,7 +11,7 @@ export const ART_005: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Noviembre 11, 2025',
    publishedAt: '2025-11-11T18:57:51+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona consultando si una app de préstamos aparece en el registro de la CONDUSEF',
    sections: [
       {

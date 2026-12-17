@@ -11,7 +11,7 @@ export const ART_024: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Septiembre 27, 2025',
    publishedAt: '2025-09-27T17:08:54+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Erik Mann, fundador de Movapp, en una entrevista sobre apps montadeudas',
    sections: [
       {

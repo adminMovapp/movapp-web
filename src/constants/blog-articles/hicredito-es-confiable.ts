@@ -11,7 +11,7 @@ export const ART_014: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 24, 2025',
    publishedAt: '2025-10-24T16:08:37+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Celular con una notificación de cobro de una aplicación de préstamos',
    sections: [
       {

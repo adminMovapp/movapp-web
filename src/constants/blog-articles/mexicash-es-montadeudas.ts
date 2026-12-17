@@ -11,7 +11,7 @@ export const ART_016: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Septiembre 25, 2025',
    publishedAt: '2025-09-25T18:08:12+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona recibiendo en su celular mensajes de cobranza dirigidos a sus contactos',
    sections: [
       {

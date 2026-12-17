@@ -11,7 +11,7 @@ export const ART_023: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Diciembre 30, 2025',
    publishedAt: '2025-12-30T17:40:03+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Erik Mann, fundador de Movapp',
    sections: [
       {

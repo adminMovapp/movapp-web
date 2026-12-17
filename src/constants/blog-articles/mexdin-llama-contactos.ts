@@ -11,7 +11,7 @@ export const ART_011: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Octubre 3, 2025',
    publishedAt: '2025-10-03T15:39:16+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Celular con mensajes de cobranza de una app de préstamos enviados a varios contactos',
    sections: [
       {

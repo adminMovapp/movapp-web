@@ -11,7 +11,7 @@ export const ART_027: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 16, 2025',
    publishedAt: '2025-10-16T16:21:58+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Ilustración de Movapp y La Defensa del Deudor, dos organizaciones con enfoques distintos',
    sections: [
       {

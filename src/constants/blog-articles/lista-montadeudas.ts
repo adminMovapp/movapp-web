@@ -12,7 +12,7 @@ export const ART_004: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Diciembre 8, 2025',
    publishedAt: '2025-12-08T18:36:31+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Lista de aplicaciones de préstamos reportadas por cobranza con acoso',
    sections: [
       {

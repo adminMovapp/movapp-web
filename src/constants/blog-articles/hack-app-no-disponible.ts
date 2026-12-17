@@ -11,7 +11,7 @@ export const ART_026: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 6, 2025',
    publishedAt: '2025-10-06T22:24:14+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Celular mostrando que una app de préstamos ya no está disponible en la tienda de aplicaciones',
    sections: [
       {

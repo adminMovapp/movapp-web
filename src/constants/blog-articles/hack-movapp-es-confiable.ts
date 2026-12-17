@@ -11,7 +11,7 @@ export const ART_025: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 1, 2025',
    publishedAt: '2025-10-01T21:47:12+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona tranquila revisando su celular después de recibir asesoría de Movapp',
    sections: [
       {

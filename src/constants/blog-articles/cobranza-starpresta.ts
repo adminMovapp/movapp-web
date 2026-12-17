@@ -11,7 +11,7 @@ export const ART_013: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 29, 2025',
    publishedAt: '2025-10-29T16:11:17+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Grupo de WhatsApp creado por cobradores de una app de préstamos con los contactos de una víctima',
    sections: [
       {

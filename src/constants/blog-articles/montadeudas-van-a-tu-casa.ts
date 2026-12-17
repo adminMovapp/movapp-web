@@ -13,7 +13,7 @@ export const ART_009: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Diciembre 8, 2025',
    publishedAt: '2025-12-08T19:46:42+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona mirando en su celular una foto de la fachada de su casa enviada por un cobrador',
    sections: [
       {

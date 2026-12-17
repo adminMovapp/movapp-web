@@ -11,7 +11,7 @@ export const ART_020: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Noviembre 6, 2025',
    publishedAt: '2025-11-06T21:50:14+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona consultando el registro de la CONDUSEF en su computadora antes de pedir un préstamo en una app',
    sections: [
       {
