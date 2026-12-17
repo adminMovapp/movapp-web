@@ -12,7 +12,7 @@ export const ART_002: SeoArticleInput = {
    author: 'Equipo Movapp',
    publishDate: 'Diciembre 10, 2025',
    publishedAt: '2025-12-10T18:02:48+00:00',
-   modifiedAt: '2026-11-11',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona comparando aplicaciones de préstamos en su celular antes de solicitar un crédito',
    sections: [
       {
