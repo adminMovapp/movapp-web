@@ -154,6 +154,7 @@ import { EC3_FORUM_ARTICLE } from '@constants/blog-articles/ec3-cyber-innovation
 import { JOINT_ESAS_ARTICLE } from '@constants/blog-articles/joint-esas-consumer-protection-day-roma.ts';
 import { LECREDI_ARTICLE } from '@constants/blog-articles/lecredi-es-confiable.ts';
 import { MASTERSOL_ARTICLE } from '@constants/blog-articles/mastersol-es-confiable.ts';
+import { MONTADEUDAS_ALERTAS_ARTICLE } from '@constants/blog-articles/montadeudas.ts';
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
 import { ART_001 } from '@constants/blog-articles/prestamax-es-confiable.ts';
 import { ART_002 } from '@constants/blog-articles/apps-prestamos-confiables.ts';
@@ -291,6 +292,14 @@ const ARTICLES: BlogArticle[] = [
       authorBio: OCTOPUS_ARTICLE.authorBio,
       breadcrumbLabel: MASTERSOL_ARTICLE.metaTitle,
       schemaHeadline: MASTERSOL_ARTICLE.metaTitle,
+   },
+   // 2026-12-23, alertas de la Policía Cibernética y Condusef sobre
+   // montadeudas (noticia, Erik Mann): headline y breadcrumb = H1, como pide
+   // su ficha. La bio es la de la caja "Sobre el autor" de la ficha, sin
+   // nombre ni cargo (la firma ya los pinta).
+   {
+      ...seoArticle(MONTADEUDAS_ALERTAS_ARTICLE),
+      authorBio: { name: 'Erik Mann', text: 'Divulgador sobre montadeudas, extorsión digital y prevención de fraudes.' },
    },
    // 2026-12-11, LeCredi (Perú): mismo criterio que Mastersol. Su H1 ya es
    // igual al meta title, así que no necesita override de breadcrumb/headline.

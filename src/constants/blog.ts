@@ -86,6 +86,14 @@ export const BLOG_HOME_SECTIONS = [
             slug: 'joint-esas-consumer-protection-day-roma',
             title: 'Joint ESAs Consumer Protection Day 2026: MOVAPP asistió en Roma al foro de las autoridades financieras europeas',
          },
+         // 2026-12-23: alertas de la Policía Cibernética y Condusef sobre
+         // montadeudas (las 3 secciones suman ahora 36, contando los del 21 y
+         // el 22 de diciembre). La fecha (Diciembre 23, 2026) lo ordena
+         // primero sola.
+         {
+            slug: 'montadeudas',
+            title: 'Lo que advierten la Policía Cibernética y Condusef sobre las montadeudas',
+         },
          // 2026-12-10: ¿Mastersol es confiable? (las 3 secciones suman ahora
          // 31). La fecha (Diciembre 10, 2026) lo ordena primero sola.
          { slug: 'mastersol-es-confiable', title: '¿Mastersol es confiable? Lo que dice la SBS de esta app de préstamos' },

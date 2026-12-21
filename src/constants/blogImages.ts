@@ -56,6 +56,10 @@ import ImgEc3CyberInnovationForum2026 from '@assets/blog-ec3-cyber-innovation-fo
 // confiable.png" (1024x683, 3:2, misma proporción que Buen Fin), convertida
 // a .webp con el patrón blog-<slug>.
 import ImgMastersolEsConfiable from '@assets/blog-mastersol-es-confiable.webp';
+// 2026-12-23, alertas sobre montadeudas: entregada como "Montadeudas_ las
+// alertas más recientes 1200x630.jpg" (1200x630, la proporción del
+// og:image), convertida a .webp con el patrón blog-<slug>.
+import ImgMontadeudas from '@assets/blog-montadeudas.webp';
 // 2026-12-11, ¿LeCredi es confiable?: entregada como "¿LeCredi es
 // confiable.png" (1024x683, 3:2, como Mastersol), convertida a .webp con el
 // patrón blog-<slug>.
@@ -69,6 +73,7 @@ export const BLOG_IMAGES: Record<string, ImageMetadata> = {
    'lecredi-es-confiable': ImgLecrediEsConfiable,
    'joint-esas-consumer-protection-day-roma': ImgJointEsasConsumerProtectionDayRoma,
    'mastersol-es-confiable': ImgMastersolEsConfiable,
+   montadeudas: ImgMontadeudas,
    'ec3-cyber-innovation-forum-2026-europol': ImgEc3CyberInnovationForum2026,
    'buen-fin-apps-montadeudas': ImgBuenFinAppsMontadeudas,
    'historia-movapp': ImgHistoriaMovapp,
