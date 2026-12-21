@@ -79,6 +79,13 @@ export const BLOG_HOME_SECTIONS = [
          // 2026-12-11: ¿LeCredi es confiable? (las 3 secciones suman ahora
          // 32). La fecha (Diciembre 14, 2026) lo ordena primero sola.
          { slug: 'lecredi-es-confiable', title: '¿LeCredi es confiable? Lo que sabemos de esta app en Perú' },
+         // 2026-12-22: préstamos urgentes sin checar buró en Navidad (las 3
+         // secciones suman ahora 35, contando el del 21 de diciembre). La
+         // fecha (Diciembre 22, 2026) lo ordena sola.
+         {
+            slug: 'prestamos-urgentes-sin-checar-buro',
+            title: 'Qué revisar antes de pedir préstamos urgentes sin checar buró en Navidad',
+         },
          // 2026-12-11: Joint ESAs Consumer Protection Day 2026 (las 3
          // secciones suman ahora 33). Su fecha (Diciembre 2, 2026) lo ordena
          // sola después de Mastersol y antes del EC3.
