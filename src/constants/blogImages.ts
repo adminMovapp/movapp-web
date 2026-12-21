@@ -64,8 +64,13 @@ import ImgLecrediEsConfiable from '@assets/blog-lecredi-es-confiable.webp';
 // "MOVAPP presente en ESMA" (1600x900, 16:9, como la del EC3). Las fotos del
 // cuerpo se importan en el archivo del artículo.
 import ImgJointEsasConsumerProtectionDayRoma from '@assets/blog-joint-esas-consumer-protection-day-roma.webp';
+// 2026-12-21, robo de identidad en apps de préstamos: entregada como "Robo de
+// identidad en apps de préstamos 1200x630.jpg" (1200x630, la proporción del
+// og:image), convertida a .webp con el patrón blog-<slug>.
+import ImgRoboIdentidad from '@assets/blog-robo-identidad.webp';
 
 export const BLOG_IMAGES: Record<string, ImageMetadata> = {
+   'robo-identidad': ImgRoboIdentidad,
    'lecredi-es-confiable': ImgLecrediEsConfiable,
    'joint-esas-consumer-protection-day-roma': ImgJointEsasConsumerProtectionDayRoma,
    'mastersol-es-confiable': ImgMastersolEsConfiable,

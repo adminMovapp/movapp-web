@@ -155,6 +155,7 @@ import { JOINT_ESAS_ARTICLE } from '@constants/blog-articles/joint-esas-consumer
 import { LECREDI_ARTICLE } from '@constants/blog-articles/lecredi-es-confiable.ts';
 import { MASTERSOL_ARTICLE } from '@constants/blog-articles/mastersol-es-confiable.ts';
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
+import { ROBO_IDENTIDAD_ARTICLE } from '@constants/blog-articles/robo-identidad.ts';
 import { ART_001 } from '@constants/blog-articles/prestamax-es-confiable.ts';
 import { ART_002 } from '@constants/blog-articles/apps-prestamos-confiables.ts';
 import { ART_003 } from '@constants/blog-articles/fast-efectivo-es-confiable.ts';
@@ -302,6 +303,13 @@ const ARTICLES: BlogArticle[] = [
       ...seoArticle(JOINT_ESAS_ARTICLE),
       authorBio: OCTOPUS_ARTICLE.authorBio,
       schemaHeadline: JOINT_ESAS_ARTICLE.metaTitle,
+   },
+   // 2026-12-21, robo de identidad en apps de préstamos (noticia, Erik Mann):
+   // headline y breadcrumb = H1, como pide su ficha. La bio es la de la caja
+   // "Sobre el autor" de la ficha, sin nombre ni cargo (la firma ya los pinta).
+   {
+      ...seoArticle(ROBO_IDENTIDAD_ARTICLE),
+      authorBio: { name: 'Erik Mann', text: 'Divulgador sobre montadeudas, extorsión digital y prevención de fraudes.' },
    },
 ];
 

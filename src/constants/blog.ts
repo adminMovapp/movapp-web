@@ -76,6 +76,10 @@ export const BLOG_HOME_SECTIONS = [
       // fijarse en la fecha lo habría desordenado en silencio. `date` es la
       // fecha corta que se muestra en la tarjeta (BlogCategorySection.astro).
       articles: [
+         // 2026-12-21: robo de identidad en apps de préstamos (las 3
+         // secciones suman ahora 34). La fecha (Diciembre 21, 2026) lo ordena
+         // primero sola.
+         { slug: 'robo-identidad', title: 'La SSC advierte sobre el robo de identidad en apps de préstamos' },
          // 2026-12-11: ¿LeCredi es confiable? (las 3 secciones suman ahora
          // 32). La fecha (Diciembre 14, 2026) lo ordena primero sola.
          { slug: 'lecredi-es-confiable', title: '¿LeCredi es confiable? Lo que sabemos de esta app en Perú' },
