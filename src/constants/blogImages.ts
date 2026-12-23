@@ -56,19 +56,34 @@ import ImgEc3CyberInnovationForum2026 from '@assets/blog-ec3-cyber-innovation-fo
 // confiable.png" (1024x683, 3:2, misma proporción que Buen Fin), convertida
 // a .webp con el patrón blog-<slug>.
 import ImgMastersolEsConfiable from '@assets/blog-mastersol-es-confiable.webp';
+// 2026-12-23, alertas sobre montadeudas: entregada como "Montadeudas_ las
+// alertas más recientes 1200x630.jpg" (1200x630, la proporción del
+// og:image), convertida a .webp con el patrón blog-<slug>.
+import ImgMontadeudas from '@assets/blog-montadeudas.webp';
 // 2026-12-11, ¿LeCredi es confiable?: entregada como "¿LeCredi es
 // confiable.png" (1024x683, 3:2, como Mastersol), convertida a .webp con el
 // patrón blog-<slug>.
 import ImgLecrediEsConfiable from '@assets/blog-lecredi-es-confiable.webp';
+// 2026-12-22, préstamos urgentes sin checar buró en Navidad: entregada como
+// "Préstamos urgentes sin checar buró en Navidad 1200x630.jpg" (1200x630, la
+// proporción del og:image), convertida a .webp con el patrón blog-<slug>.
+import ImgPrestamosUrgentesSinChecarBuro from '@assets/blog-prestamos-urgentes-sin-checar-buro.webp';
 // 2026-12-11, Joint ESAs Consumer Protection Day 2026: portada diseñada
 // "MOVAPP presente en ESMA" (1600x900, 16:9, como la del EC3). Las fotos del
 // cuerpo se importan en el archivo del artículo.
 import ImgJointEsasConsumerProtectionDayRoma from '@assets/blog-joint-esas-consumer-protection-day-roma.webp';
+// 2026-12-21, robo de identidad en apps de préstamos: entregada como "Robo de
+// identidad en apps de préstamos 1200x630.jpg" (1200x630, la proporción del
+// og:image), convertida a .webp con el patrón blog-<slug>.
+import ImgRoboIdentidad from '@assets/blog-robo-identidad.webp';
 
 export const BLOG_IMAGES: Record<string, ImageMetadata> = {
+   'robo-identidad': ImgRoboIdentidad,
    'lecredi-es-confiable': ImgLecrediEsConfiable,
    'joint-esas-consumer-protection-day-roma': ImgJointEsasConsumerProtectionDayRoma,
+   'prestamos-urgentes-sin-checar-buro': ImgPrestamosUrgentesSinChecarBuro,
    'mastersol-es-confiable': ImgMastersolEsConfiable,
+   montadeudas: ImgMontadeudas,
    'ec3-cyber-innovation-forum-2026-europol': ImgEc3CyberInnovationForum2026,
    'buen-fin-apps-montadeudas': ImgBuenFinAppsMontadeudas,
    'historia-movapp': ImgHistoriaMovapp,

@@ -11,7 +11,7 @@ export const ART_006: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Septiembre 25, 2025',
    publishedAt: '2025-09-25T16:29:30+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Celular con una app de préstamos y notificaciones de cobranza',
    sections: [
       {

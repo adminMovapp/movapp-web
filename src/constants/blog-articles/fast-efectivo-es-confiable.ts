@@ -11,7 +11,7 @@ export const ART_003: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Diciembre 31, 2025',
    publishedAt: '2025-12-31T16:00:00+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona dudando antes de descargar una aplicación de préstamos en su celular',
    sections: [
       {

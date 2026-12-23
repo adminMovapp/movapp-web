@@ -12,7 +12,7 @@ export const ART_012: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Septiembre 25, 2025',
    publishedAt: '2025-09-25T17:48:47+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona configurando la privacidad de sus redes sociales en el celular',
    sections: [
       {

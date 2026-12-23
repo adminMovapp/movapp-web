@@ -11,7 +11,7 @@ export const ART_007: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 31, 2025',
    publishedAt: '2025-10-31T17:43:57+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona revisando los permisos que pide una aplicación de préstamos antes de instalarla',
    sections: [
       {

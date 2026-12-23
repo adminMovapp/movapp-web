@@ -11,7 +11,7 @@ export const ART_015: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Septiembre 30, 2025',
    publishedAt: '2025-09-30T15:44:54+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona preocupada revisando en su celular un cobro de la app de préstamos Credmex',
    sections: [
       {

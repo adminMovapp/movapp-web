@@ -11,7 +11,7 @@ export const ART_001: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Enero 7, 2026',
    publishedAt: '2026-01-07T16:08:16+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona revisando en su celular una app de préstamos antes de descargarla',
    sections: [
       {

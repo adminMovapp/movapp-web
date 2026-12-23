@@ -11,7 +11,7 @@ export const ART_018: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 16, 2025',
    publishedAt: '2025-10-16T16:44:01+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Manos sosteniendo un celular en la pantalla de permisos de una aplicación',
    sections: [
       {

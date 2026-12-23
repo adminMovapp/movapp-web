@@ -11,7 +11,7 @@ export const ART_021: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 27, 2025',
    publishedAt: '2025-10-27T18:30:54+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona revisando en su celular un cobro de una app de préstamos antes de pagar',
    sections: [
       {

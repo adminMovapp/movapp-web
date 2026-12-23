@@ -1,26 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getSiteConfig } from '@/utils/config.jsx';
-import { SITE_PAGES } from '@/constants/sitemapRoutes.ts';
+import { SITEMAP_TYPES, sitemapLastmod } from '@/constants/sitemapRoutes.ts';
+import { renderIndex, xmlResponse } from '@/utils/sitemapXml.ts';
 
+// Índice principal (Guía IT de sitemaps v1.1): conserva la ruta /sitemap.xml
+// (la que robots.txt y Search Console ya conocen) y solo referencia los
+// cuatro sitemaps secundarios -- ninguna página HTML, ningún índice anidado.
+// El lastmod de cada uno es el más reciente de sus URLs; se omite si
+// ninguna tiene fecha fiable. SSR: el dominio sale del request (stage lista
+// URLs de stage).
 export const GET: APIRoute = ({ request }) => {
-  const base = getSiteConfig(request).siteUrl.replace(/\/$/, '');
-
-  const urls = SITE_PAGES
-    .map(
-      ({ path, changefreq, priority }) => `
-  <url>
-    <loc>${base}${path}</loc>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`
-    )
-    .join('');
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}
-</urlset>`;
-
-  return new Response(xml, {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8' },
-  });
+   const base = getSiteConfig(request).siteUrl.replace(/\/$/, '');
+   return xmlResponse(renderIndex(SITEMAP_TYPES.map((type) => ({ loc: `${base}/sitemap-${type}.xml`, lastmod: sitemapLastmod(type) }))));
 };

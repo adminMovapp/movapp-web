@@ -11,7 +11,7 @@ export const ART_008: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 17, 2025',
    publishedAt: '2025-10-17T17:31:44+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Anuncios de préstamos inmediatos en la pantalla de un celular',
    sections: [
       {

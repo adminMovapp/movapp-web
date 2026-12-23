@@ -11,7 +11,7 @@ export const ART_019: SeoArticleInput = {
    author: 'Dra. Dalia',
    publishDate: 'Octubre 6, 2025',
    publishedAt: '2025-10-06T17:08:57+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Persona guardando capturas de pantalla de mensajes de cobranza para presentar una denuncia',
    sections: [
       {

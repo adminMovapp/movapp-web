@@ -11,7 +11,7 @@ export const ART_022: SeoArticleInput = {
    author: 'Ricardo',
    publishDate: 'Noviembre 13, 2025',
    publishedAt: '2025-11-13T15:40:14+00:00',
-   modifiedAt: '2026-11-10',
+   modifiedAt: '2026-11-30',
    heroAlt: 'Asesora de Movapp atendiendo por chat a una víctima de apps montadeudas',
    sections: [
       {
