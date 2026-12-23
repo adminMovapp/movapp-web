@@ -157,6 +157,7 @@ import { MASTERSOL_ARTICLE } from '@constants/blog-articles/mastersol-es-confiab
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
 import { ROBO_IDENTIDAD_ARTICLE } from '@constants/blog-articles/robo-identidad.ts';
 import { ART_001 } from '@constants/blog-articles/prestamax-es-confiable.ts';
+import { PRESTAMOS_URGENTES_ARTICLE } from '@constants/blog-articles/prestamos-urgentes-sin-checar-buro.ts';
 import { ART_002 } from '@constants/blog-articles/apps-prestamos-confiables.ts';
 import { ART_003 } from '@constants/blog-articles/fast-efectivo-es-confiable.ts';
 import { ART_004 } from '@constants/blog-articles/lista-montadeudas.ts';
@@ -296,6 +297,17 @@ const ARTICLES: BlogArticle[] = [
    // 2026-12-11, LeCredi (Perú): mismo criterio que Mastersol. Su H1 ya es
    // igual al meta title, así que no necesita override de breadcrumb/headline.
    { ...seoArticle(LECREDI_ARTICLE), authorBio: OCTOPUS_ARTICLE.authorBio },
+   // 2026-12-22, préstamos urgentes sin checar buró en Navidad (Mtra. Dalia
+   // Balderas): headline y breadcrumb = H1, como pide su ficha. La bio es la
+   // de la caja "Sobre la autora" de la ficha, sin el nombre (la firma ya lo
+   // pinta); `name` = nombre del perfil, para que AuthorSignature la use.
+   {
+      ...seoArticle(PRESTAMOS_URGENTES_ARTICLE),
+      authorBio: {
+         name: 'Dalia Guadalupe Balderas López',
+         text: 'Psicóloga clínica y maestra en Psicología Clínica y de la Salud. Dirige la atención psicológica a víctimas de violencia digital en MOVAPP.',
+      },
+   },
    // 2026-12-11, Joint ESAs Consumer Protection Day (Roma): mismo criterio
    // que EC3. El schema de la ficha usa el title SEO como headline; el
    // breadcrumb se queda con el H1 (la ficha no trae BreadcrumbList).

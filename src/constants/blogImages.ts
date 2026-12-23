@@ -60,6 +60,10 @@ import ImgMastersolEsConfiable from '@assets/blog-mastersol-es-confiable.webp';
 // confiable.png" (1024x683, 3:2, como Mastersol), convertida a .webp con el
 // patrón blog-<slug>.
 import ImgLecrediEsConfiable from '@assets/blog-lecredi-es-confiable.webp';
+// 2026-12-22, préstamos urgentes sin checar buró en Navidad: entregada como
+// "Préstamos urgentes sin checar buró en Navidad 1200x630.jpg" (1200x630, la
+// proporción del og:image), convertida a .webp con el patrón blog-<slug>.
+import ImgPrestamosUrgentesSinChecarBuro from '@assets/blog-prestamos-urgentes-sin-checar-buro.webp';
 // 2026-12-11, Joint ESAs Consumer Protection Day 2026: portada diseñada
 // "MOVAPP presente en ESMA" (1600x900, 16:9, como la del EC3). Las fotos del
 // cuerpo se importan en el archivo del artículo.
@@ -73,6 +77,7 @@ export const BLOG_IMAGES: Record<string, ImageMetadata> = {
    'robo-identidad': ImgRoboIdentidad,
    'lecredi-es-confiable': ImgLecrediEsConfiable,
    'joint-esas-consumer-protection-day-roma': ImgJointEsasConsumerProtectionDayRoma,
+   'prestamos-urgentes-sin-checar-buro': ImgPrestamosUrgentesSinChecarBuro,
    'mastersol-es-confiable': ImgMastersolEsConfiable,
    'ec3-cyber-innovation-forum-2026-europol': ImgEc3CyberInnovationForum2026,
    'buen-fin-apps-montadeudas': ImgBuenFinAppsMontadeudas,
