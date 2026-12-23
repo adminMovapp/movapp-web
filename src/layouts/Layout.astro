@@ -24,7 +24,8 @@ import MenuMobilePanel from '@components/layout/MenuMobilePanel.astro';
 import MenuDesktopPanel from '@components/layout/MenuDesktopPanel.astro';
 import MobileSearchBackdrop from '@components/layout/MobileSearchBackdrop.astro';
 import Footer from '@components/layout/Footer.astro';
-import HeaderLayer from '@/components/layout/HeaderLayer.astro';
+import LiveBanner from '@components/layout/LiveBanner.astro';
+import { getLiveStatus } from '@api/liveStatus.ts';
 import Preloader from '@/components/layout/Preloader.astro';
 import BackgroundGrid from '@components/layout/BackgroundGrid.astro';
 
@@ -45,7 +46,6 @@ import { LEAD_VALUE } from '@constants/tracking.ts';
 // navigator.language -- ver src/utils/geo.js.
 const serverCountry = getServerCountry(Astro);
 
-const showHeaderLayer = import.meta.env.PUBLIC_SHOW_HEADER_LAYER === 'true';
 const showPreloader = import.meta.env.PUBLIC_SHOW_PRELOADER === 'true';
 // DIAGNÓSTICO TEMPORAL -- borrar junto con el resto del diagnóstico de
 // "navdebug" una vez resuelto el flote de la barra inferior. ?nochat=1 ya
@@ -106,6 +106,21 @@ interface Props {
 const { title, ogTitle, ogDescription, imageAlt, schema, showGrid = true, disableCopy = false, hideChrome = false } = Astro.props;
 
 const siteConfig = getSiteConfig(Astro.request);
+
+/*
+   Banner "Estamos en vivo en TikTok" (LiveBanner.astro). Lo enciende el
+   backend de Movapp vía LIVE_STATUS_API_URL -- control maestro "enabled" +
+   ventana de horario opcional, ver src/api/liveStatus.ts -- así Social Media
+   lo programa sin redeploy ni intervención de TI en cada transmisión.
+   Reemplaza al viejo HeaderLayer.astro (PUBLIC_SHOW_HEADER_LAYER), que se
+   definía al compilar y exigía un redeploy por live.
+
+   No en páginas prerenderizadas (el blog): se sirven desde el CDN y
+   quedarían con el estado del momento del build. ?live=preview lo fuerza
+   para revisar el diseño, solo fuera de producción (stage/local).
+*/
+const livePreview = !Astro.isPrerendered && !siteConfig.isProduction && Astro.url.searchParams.get('live') === 'preview';
+const liveStatus = hideChrome || Astro.isPrerendered ? null : livePreview ? { active: true, title: '' } : await getLiveStatus();
 
 /*
    Meta description: la de la prop manda; si la página no pasa ninguna, se usa
@@ -438,11 +453,22 @@ const schemaJson = JSON.stringify(pageSchema);
          )
       }
 
-      {!hideChrome && showHeaderLayer ? <HeaderLayer /> : null}
-
       {!hideChrome && <Header />}
 
-      <main class="relative min-h-[100svh] isolate">
+      {liveStatus?.active && <LiveBanner title={liveStatus.title} />}
+
+      {/*
+         overflow-x: clip (estilo inline: se aplica con o sin JS/Tailwind).
+         Los fondos full-bleed de varias secciones usan w-screen (100vw), que
+         INCLUYE la barra de scroll, así que se salían ~5px por lado (la mitad
+         de la barra). El overflow-x-hidden del <body> lo ocultaba pero la
+         página seguía siendo desplazable de lado por código o por el
+         navegador (selección de texto, Tab, Ctrl+F...): al desplazarse, todo
+         el contenido se corría 5px menos el header fixed (se notó con la
+         cinta de LiveBanner pegada a la navbar). "clip" recorta sin crear un
+         contenedor de scroll, así que no rompe ningún position: sticky.
+      */}
+      <main class="relative min-h-[100svh] isolate" style="overflow-x: clip;">
          {showGrid && <BackgroundGrid />}
          <div class="relative z-10">
             <div class:list={[disableCopy && 'no-copy']}>
