@@ -66,13 +66,15 @@ export const NOSOTROS_QUE_HACEMOS = [
 ];
 
 // ul > li (anotación del wireframe: "lista; cada punto es un li, no es tabla").
+// `text` es el copy verbatim; `icon` (clave de QNE_ICONS en la sección) y
+// `color` son solo de diseño (animación de NosotrosQueNoEs.astro).
 export const NOSOTROS_QUE_NO_ES = [
-   'No otorgamos préstamos.',
-   'No somos un despacho de abogados.',
-   'No somos una reparadora de crédito.',
-   'No eliminamos deudas ni cambiamos tu historial crediticio.',
-   'No cobramos deudas a nombre de nadie.',
-];
+   { text: 'No otorgamos préstamos.', icon: 'billete', color: '#34d399' },
+   { text: 'No somos un despacho de abogados.', icon: 'balanza', color: '#fbbf24' },
+   { text: 'No somos una reparadora de crédito.', icon: 'tarjeta', color: '#38bdf8' },
+   { text: 'No eliminamos deudas ni cambiamos tu historial crediticio.', icon: 'historial', color: '#fb7185' },
+   { text: 'No cobramos deudas a nombre de nadie.', icon: 'telefono', color: '#c084fc' },
+] as const;
 
 // ol > li (anotación del wireframe).
 export const NOSOTROS_PASOS = [
@@ -115,15 +117,31 @@ export const NOSOTROS_EQUIPO: NosotrosMiembro[] = [
       displayName: DALIA_BALDERAS.signatureName ?? DALIA_BALDERAS.name,
       jobTitle: personJobTitle(DALIA_BALDERAS),
       photo: FotoDalia,
-      photoAlt: 'Mtra. Dalia Balderas, Chief Psychology Officer de MOVAPP, a cargo del apoyo psicológico a víctimas de montadeudas',
+      photoAlt:
+         'Mtra. Dalia Balderas, Chief Psychology Officer de MOVAPP, a cargo del apoyo psicológico a víctimas de montadeudas',
       profilePath: authorPath(DALIA_BALDERAS.slug),
    },
 ];
 
 // "Para saber más": enlaces internos, misma pestaña.
 export const NOSOTROS_SABER_MAS = [
-   { title: '¿MOVAPP es confiable?', text: 'Cómo verificar quiénes somos', href: '/blog/movapp-es-confiable/', cta: 'nosotros_movapp_confiable' },
-   { title: 'Preguntas frecuentes', text: 'Dudas sobre la asesoría y El Hack', href: '/preguntas-frecuentes/', cta: 'nosotros_preguntas_frecuentes' },
-   { title: 'Testimonios', text: 'Historias de personas que acompañamos', href: '/testimonios/', cta: 'nosotros_testimonios' },
+   {
+      title: '¿MOVAPP es confiable?',
+      text: 'Cómo verificar quiénes somos',
+      href: '/blog/movapp-es-confiable/',
+      cta: 'nosotros_movapp_confiable',
+   },
+   {
+      title: 'Preguntas frecuentes',
+      text: 'Dudas sobre la asesoría y El Hack',
+      href: '/preguntas-frecuentes/',
+      cta: 'nosotros_preguntas_frecuentes',
+   },
+   {
+      title: 'Testimonios',
+      text: 'Historias de personas que acompañamos',
+      href: '/testimonios/',
+      cta: 'nosotros_testimonios',
+   },
    { title: 'Prensa', text: 'MOVAPP en medios', href: '/prensa/', cta: 'nosotros_prensa' },
 ];

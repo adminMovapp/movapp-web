@@ -6,72 +6,186 @@
 // La 3.ª tarjeta del wireframe ("Nombre" / "Cargo") es un hueco para el
 // próximo integrante: no se pinta hasta que haya una persona real.
 // Móvil: dos columnas. Escritorio: tres (las tarjetas no crecen de más).
+// Con JS + WebGL2 (data-liquid="on") se muestra el carrusel "Liquid Drag"
+// (React Bits, port en @utils/liquidDrag.ts) con foto y nombre de cada
+// integrante, y de las tarjetas solo queda visible la ficha de texto de quien
+// está en pantalla (al lado del carrusel en escritorio, debajo en móvil).
+// Sin JS/WebGL2 queda la cuadrícula con fotos tal cual; las fichas ocultas
+// siguen en el HTML.
 import { Image } from 'astro:assets';
+import LiquidDrag from '@components/ui/LiquidDrag.astro';
 import StarField from '@components/decorative/StarField.astro';
 import { CARD_STYLE } from '@constants/cardStyles';
 import { NOSOTROS_EQUIPO } from '@constants/nosotros.ts';
 
 const ctaSlug = (slug: string) => slug.replace(/-/g, '_');
+
+// Fondos del carrusel: morados de marca, alternados; títulos en blanco.
+const SLIDE_BG = ['#6a3bc4', '#2a1a4f'];
+const slides = NOSOTROS_EQUIPO.map((m, i) => ({
+   title: m.displayName,
+   image: m.photo,
+   alt: m.photoAlt,
+   background: SLIDE_BG[i % SLIDE_BG.length],
+   color: '#ffffff',
+   imageScale: 1,
+   radius: 0.08,
+}));
 ---
 
-<section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up">
+<section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up" data-liquid-scope>
    <StarField id="nosotros-equipo" ambientCount={30} />
 
    <h2 class="relative z-10 text-3xl font-bold md:text-4xl">
-      <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
+      <span
+         class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv"
+      >
          El equipo
       </span>
    </h2>
 
-   <ul class="relative z-10 mt-6 grid grid-cols-2 gap-4 md:mt-10 md:grid-cols-3 md:gap-6">
-      {
-         NOSOTROS_EQUIPO.map((m) => (
-            <li class="flex flex-col">
-               <div class={`overflow-hidden rounded-3xl ${CARD_STYLE}`}>
-                  <Image
-                     src={m.photo}
-                     alt={m.photoAlt}
-                     width={640}
-                     height={640}
-                     fit="cover"
-                     position="top"
-                     class="nosotros-equipo-foto aspect-square w-full object-cover object-top"
-                     loading="lazy"
-                  />
-               </div>
-               <strong class="mt-4 block text-base font-bold text-text_banner md:text-lg">{m.displayName}</strong>
-               <p class="mt-1 text-sm text-gray-700 dark:text-white/80 md:text-base">{m.jobTitle}</p>
-               <div class="mt-1 flex flex-col items-start">
-                  <a
-                     href={m.profilePath}
-                     class="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-gray-800 underline underline-offset-4 transition-colors hover:text-text_banner dark:text-white/85 md:text-base"
-                     data-cta={`nosotros_ver_perfil_${ctaSlug(m.author.slug)}`}
-                     data-section-name="equipo"
-                     data-destination-type="internal_page"
-                  >
-                     Ver perfil <span aria-hidden="true">→</span>
-                  </a>
-                  {m.author.linkedinUrl && (
+   <div class="nosotros-equipo-layout relative z-10 mt-6 md:mt-10">
+      <LiquidDrag
+         items={slides}
+         ariaLabel="Fotos del equipo de MOVAPP"
+         aspect="1 / 1"
+         aspectMd="4 / 3"
+         options={{
+            fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+            fontWeight: 700,
+            titleSize: 0.8,
+            imageSize: 1.27,
+            titleY: 0.1,
+            imageY: 0.57,
+            narrow: { titleSize: 1, imageSize: 1.59, titleY: 0.1, imageY: 0.575 },
+         }}
+         class="rounded-3xl"
+      />
+
+      <ul class="nosotros-equipo-lista grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
+         {
+            NOSOTROS_EQUIPO.map((m) => (
+               <li class="nosotros-equipo-item flex flex-col" data-index={NOSOTROS_EQUIPO.indexOf(m)}>
+                  <div class={`nosotros-equipo-fotobox overflow-hidden rounded-3xl ${CARD_STYLE}`}>
+                     <Image
+                        src={m.photo}
+                        alt={m.photoAlt}
+                        width={640}
+                        height={640}
+                        fit="cover"
+                        position="top"
+                        class="nosotros-equipo-foto aspect-square w-full object-cover object-top"
+                        loading="lazy"
+                     />
+                  </div>
+                  <strong class="mt-4 block text-base font-bold text-text_banner md:text-lg">{m.displayName}</strong>
+                  <p class="mt-1 text-sm text-gray-700 dark:text-white/80 md:text-base">{m.jobTitle}</p>
+                  <div class="mt-1 flex flex-col items-start">
                      <a
-                        href={m.author.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="-mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-gray-800 underline underline-offset-4 transition-colors hover:text-text_banner dark:text-white/85 md:text-base"
-                        data-cta={`nosotros_linkedin_${ctaSlug(m.author.slug)}`}
+                        href={m.profilePath}
+                        class="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-gray-800 underline underline-offset-4 transition-colors hover:text-text_banner dark:text-white/85 md:text-base"
+                        data-cta={`nosotros_ver_perfil_${ctaSlug(m.author.slug)}`}
                         data-section-name="equipo"
-                        data-destination-type="external"
+                        data-destination-type="internal_page"
                      >
-                        LinkedIn
+                        Ver perfil <span aria-hidden="true">→</span>
                      </a>
-                  )}
-               </div>
-            </li>
-         ))
-      }
-   </ul>
+                     {m.author.linkedinUrl && (
+                        <a
+                           href={m.author.linkedinUrl}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="-mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-gray-800 underline underline-offset-4 transition-colors hover:text-text_banner dark:text-white/85 md:text-base"
+                           data-cta={`nosotros_linkedin_${ctaSlug(m.author.slug)}`}
+                           data-section-name="equipo"
+                           data-destination-type="external"
+                        >
+                           LinkedIn
+                        </a>
+                     )}
+                  </div>
+               </li>
+            ))
+         }
+      </ul>
+   </div>
 </section>
 
+<script>
+   // Marca la ficha del integrante que muestra el carrusel (la única visible).
+   document.querySelectorAll<HTMLElement>('[data-liquid-scope]').forEach((scope) => {
+      const items = scope.querySelectorAll<HTMLElement>('.nosotros-equipo-item');
+      const mark = (i: number) =>
+         items.forEach((li) => li.toggleAttribute('data-current', Number(li.dataset.index) === i));
+      mark(0);
+      scope.addEventListener('liquiddrag:change', (e) => mark((e as CustomEvent<{ index: number }>).detail.index));
+   });
+</script>
+
 <style>
+   /* Con carrusel activo: las fotos ya están en él; de las tarjetas solo
+      se ve la ficha de texto de quien está en pantalla. */
+   [data-liquid='on'] .nosotros-equipo-layout {
+      display: grid;
+      gap: 1.5rem;
+   }
+
+   [data-liquid='on'] .nosotros-equipo-lista {
+      display: block;
+   }
+
+   [data-liquid='on'] .nosotros-equipo-fotobox,
+   [data-liquid='on'] .nosotros-equipo-item:not([data-current]) {
+      display: none;
+   }
+
+   [data-liquid='on'] .nosotros-equipo-item[data-current] {
+      animation: nosotros-equipo-in 350ms ease both;
+   }
+
+   [data-liquid='on'] .nosotros-equipo-item strong {
+      margin-top: 0;
+      font-size: 1.5rem;
+      line-height: 1.2;
+   }
+
+   [data-liquid='on'] .nosotros-equipo-item p {
+      font-size: 1.0625rem;
+   }
+
+   @media (min-width: 768px) {
+      [data-liquid='on'] .nosotros-equipo-layout {
+         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+         align-items: center;
+         gap: 3rem;
+      }
+
+      [data-liquid='on'] .nosotros-equipo-item strong {
+         font-size: 2rem;
+      }
+
+      [data-liquid='on'] .nosotros-equipo-item p {
+         font-size: 1.25rem;
+      }
+   }
+
+   @keyframes nosotros-equipo-in {
+      from {
+         opacity: 0;
+         transform: translateY(8px);
+      }
+      to {
+         opacity: 1;
+         transform: none;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      [data-liquid='on'] .nosotros-equipo-item[data-current] {
+         animation: none;
+      }
+   }
+
    /* Tamaño final en CSS con scope (siempre inline): sin esto la foto se
       pinta a 640px hasta que carga Tailwind (CLS, skill Rendimiento). */
    .nosotros-equipo-foto {
