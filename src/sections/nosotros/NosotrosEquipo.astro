@@ -1,0 +1,84 @@
+---
+// "El equipo" (H2): foto, nombre (<strong>), cargo y dos enlaces por
+// integrante -- "Ver perfil" (interno, misma pestaña, a su landing de autor)
+// y "LinkedIn" (externo, pestaña nueva). La misma lista NOSOTROS_EQUIPO
+// alimenta Organization.employee y los Person del schema.
+// La 3.ª tarjeta del wireframe ("Nombre" / "Cargo") es un hueco para el
+// próximo integrante: no se pinta hasta que haya una persona real.
+// Móvil: dos columnas. Escritorio: tres (las tarjetas no crecen de más).
+import { Image } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import { NOSOTROS_EQUIPO } from '@constants/nosotros.ts';
+
+const ctaSlug = (slug: string) => slug.replace(/-/g, '_');
+---
+
+<section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up">
+   <StarField id="nosotros-equipo" ambientCount={30} />
+
+   <h2 class="relative z-10 text-3xl font-bold md:text-4xl">
+      <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
+         El equipo
+      </span>
+   </h2>
+
+   <ul class="relative z-10 mt-6 grid grid-cols-2 gap-4 md:mt-10 md:grid-cols-3 md:gap-6">
+      {
+         NOSOTROS_EQUIPO.map((m) => (
+            <li class="flex flex-col">
+               <div class={`overflow-hidden rounded-3xl ${CARD_STYLE}`}>
+                  <Image
+                     src={m.photo}
+                     alt={m.photoAlt}
+                     width={640}
+                     height={640}
+                     fit="cover"
+                     position="top"
+                     class="nosotros-equipo-foto aspect-square w-full object-cover object-top"
+                     loading="lazy"
+                  />
+               </div>
+               <strong class="mt-4 block text-base font-bold text-text_banner md:text-lg">{m.displayName}</strong>
+               <p class="mt-1 text-sm text-gray-700 dark:text-white/80 md:text-base">{m.jobTitle}</p>
+               <div class="mt-1 flex flex-col items-start">
+                  <a
+                     href={m.profilePath}
+                     class="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-gray-800 underline underline-offset-4 transition-colors hover:text-text_banner dark:text-white/85 md:text-base"
+                     data-cta={`nosotros_ver_perfil_${ctaSlug(m.author.slug)}`}
+                     data-section-name="equipo"
+                     data-destination-type="internal_page"
+                  >
+                     Ver perfil <span aria-hidden="true">→</span>
+                  </a>
+                  {m.author.linkedinUrl && (
+                     <a
+                        href={m.author.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="-mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-gray-800 underline underline-offset-4 transition-colors hover:text-text_banner dark:text-white/85 md:text-base"
+                        data-cta={`nosotros_linkedin_${ctaSlug(m.author.slug)}`}
+                        data-section-name="equipo"
+                        data-destination-type="external"
+                     >
+                        LinkedIn
+                     </a>
+                  )}
+               </div>
+            </li>
+         ))
+      }
+   </ul>
+</section>
+
+<style>
+   /* Tamaño final en CSS con scope (siempre inline): sin esto la foto se
+      pinta a 640px hasta que carga Tailwind (CLS, skill Rendimiento). */
+   .nosotros-equipo-foto {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: top;
+   }
+</style>

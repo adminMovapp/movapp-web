@@ -117,6 +117,12 @@ export const SEARCH_INDEX: SearchEntry[] = [
       keywords: ['contacto', 'whatsapp', 'hablar con alguien', 'asesoria', 'denunciar', 'ayuda', 'telefono', 'correo', 'escribenos'],
    },
    {
+      title: 'Nosotros',
+      href: '/nosotros/',
+      description: 'Quiénes somos, qué hacemos y qué no, nuestro equipo y cómo verificar que hablas con MOVAPP.',
+      keywords: ['nosotros', 'quienes somos', 'mision', 'vision', 'valores', 'equipo', 'erik mann', 'es real', 'imitador', 'verificar', 'canales oficiales'],
+   },
+   {
       title: 'Sala de Prensa',
       href: '/prensa/',
       description: 'Entrevistas y apariciones de Movapp en medios: Erik Mann sobre fraudes digitales.',

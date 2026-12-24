@@ -1,0 +1,31 @@
+---
+// /nosotros/ (dic. 2026). Title, meta description y JSON-LD (AboutPage +
+// Organization + Person del equipo + BreadcrumbList) salen de
+// PAGE_SCHEMA['/nosotros'] en @utils/schema.js: esta página no declara nada.
+// 200, indexable, canonical autorreferente (Layout) y en el sitemap
+// (STATIC_PAGES de @constants/sitemapRoutes.ts). Antes había un 301 de
+// /nosotros/ a / en netlify.toml (migración WordPress); se quitó al publicar
+// esta página.
+import Layout from '@layouts/Layout.astro';
+import NosotrosHero from '@sections/nosotros/NosotrosHero.astro';
+import NosotrosMision from '@sections/nosotros/NosotrosMision.astro';
+import NosotrosQueHacemos from '@sections/nosotros/NosotrosQueHacemos.astro';
+import NosotrosQueNoEs from '@sections/nosotros/NosotrosQueNoEs.astro';
+import NosotrosComoTrabajamos from '@sections/nosotros/NosotrosComoTrabajamos.astro';
+import NosotrosVerificar from '@sections/nosotros/NosotrosVerificar.astro';
+import NosotrosEquipo from '@sections/nosotros/NosotrosEquipo.astro';
+import NosotrosSaberMas from '@sections/nosotros/NosotrosSaberMas.astro';
+import NosotrosCTA from '@sections/nosotros/NosotrosCTA.astro';
+---
+
+<Layout type="website" showGrid={false}>
+   <NosotrosHero />
+   <NosotrosMision />
+   <NosotrosQueHacemos />
+   <NosotrosQueNoEs />
+   <NosotrosComoTrabajamos />
+   <NosotrosVerificar />
+   <NosotrosEquipo />
+   <NosotrosSaberMas />
+   <NosotrosCTA />
+</Layout>

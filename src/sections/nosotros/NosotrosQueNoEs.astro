@@ -1,0 +1,40 @@
+---
+// "Qué NO es MOVAPP" (H2) + aviso de imitadores + ul > li (anotación del
+// wireframe: "lista; cada punto es un li, no es tabla").
+// Móvil: texto arriba y la lista debajo, una columna. Escritorio: texto a la
+// izquierda y la lista en dos columnas a la derecha.
+import StarField from '@components/decorative/StarField.astro';
+import { CARD_STYLE } from '@constants/cardStyles';
+import { NOSOTROS_QUE_NO_ES } from '@constants/nosotros.ts';
+---
+
+<section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up">
+   <StarField id="nosotros-que-no-es" ambientCount={30} />
+
+   <div class={`relative z-10 grid gap-6 rounded-3xl p-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-10 md:p-10 ${CARD_STYLE}`}>
+      <div>
+         <h2 class="text-3xl font-bold md:text-4xl">
+            <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
+               Qué NO es MOVAPP
+            </span>
+         </h2>
+         <p class="mt-4 text-base text-gray-700 dark:text-white/80 md:text-lg">
+            Si alguien te ofrece "préstamos de MOVAPP", es un imitador. No le des tus datos.
+         </p>
+      </div>
+
+      <ul class="grid gap-3 sm:grid-cols-2">
+         {
+            NOSOTROS_QUE_NO_ES.map((item) => (
+               <li class="flex items-start gap-3 rounded-2xl bg-white/70 px-4 py-3 text-sm text-gray-800 dark:bg-white/[0.06] dark:text-white/85 md:text-base">
+                  <svg width="20" height="20" class="mt-0.5 h-5 w-5 flex-shrink-0 text-text_banner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                  <span>{item}</span>
+               </li>
+            ))
+         }
+      </ul>
+   </div>
+</section>
+
