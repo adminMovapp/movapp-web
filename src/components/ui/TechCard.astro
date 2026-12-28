@@ -1,0 +1,214 @@
+---
+// Card "tecnológica" de /nosotros: ventana de vidrio (glassmorphism) con
+// barra superior de 3 puntos morados + etiqueta monoespaciada opcional
+// (parecida a una ventana de escritorio, sin copiar la de macOS) y un
+// resplandor morado detrás (idea del "Backlight" de Magic UI: aquí un
+// degradado morado desenfocado que se trasluce por el vidrio).
+//
+// Todo el diseño va bajo html.js: sin JavaScript (no-js) la card es HTML
+// plano con su contenido, sin vidrio, barra ni resplandor.
+//
+// Uso: <TechCard as="li" label="01" bodyClass="p-5">…</TechCard>
+// - as: etiqueta raíz (div, li, aside, a…). Atributos extra (href, data-cta,
+//   aria-*) pasan tal cual a la raíz.
+// - interactive: para enlaces; el resplandor y el borde se intensifican en
+//   hover/focus.
+// - size="lg": radio mayor para cards grandes.
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+   as?: HTMLTag;
+   label?: string;
+   class?: string;
+   bodyClass?: string;
+   interactive?: boolean;
+   size?: 'md' | 'lg';
+   [key: string]: unknown;
+}
+
+const {
+   as: Tag = 'div',
+   label,
+   class: className = '',
+   bodyClass = '',
+   interactive = false,
+   size = 'md',
+   ...rest
+} = Astro.props;
+---
+
+<Tag
+   class:list={['tech-card', className, { 'tech-card--interactive': interactive, 'tech-card--lg': size === 'lg' }]}
+   {...rest}
+>
+   <span class="tech-card__glow" aria-hidden="true"></span>
+   <div class="tech-card__win">
+      <div class="tech-card__bar" aria-hidden="true">
+         <span class="tech-card__dots"><span></span><span></span><span></span></span>
+         {label && <span class="tech-card__label">{label}</span>}
+      </div>
+      <div class={`tech-card__body ${bodyClass}`}>
+         <slot />
+      </div>
+   </div>
+</Tag>
+
+<style>
+   /* Base (también sin JS): solo estructura, sin decoración. */
+   .tech-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+   }
+
+   .tech-card__win {
+      position: relative;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+   }
+
+   .tech-card__body {
+      flex: 1;
+   }
+
+   .tech-card__glow,
+   .tech-card__bar {
+      display: none;
+   }
+
+   /* ---- Diseño (solo con JS) ---- */
+   :global(html.js) .tech-card {
+      isolation: isolate;
+      --tc-radius: 1.25rem;
+   }
+
+   :global(html.js) .tech-card--lg {
+      --tc-radius: 1.5rem;
+   }
+
+   /* Resplandor morado detrás del vidrio. */
+   :global(html.js) .tech-card__glow {
+      display: block;
+      position: absolute;
+      inset: 8% 4%;
+      z-index: 0;
+      border-radius: var(--tc-radius);
+      background: linear-gradient(120deg, #5b21b6 0%, #8149e2 45%, #c4a5ff 100%);
+      filter: blur(22px) saturate(1.5);
+      opacity: 0.32;
+      pointer-events: none;
+   }
+
+   :global(html.js) .tech-card__win {
+      z-index: 1;
+      overflow: hidden;
+      border-radius: var(--tc-radius);
+      border: 1px solid rgba(129, 73, 226, 0.22);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      box-shadow:
+         inset 0 1px 0 rgba(255, 255, 255, 0.7),
+         0 10px 28px rgba(30, 10, 60, 0.12);
+   }
+
+   :global(html.js.dark) .tech-card__win {
+      border-color: rgba(196, 165, 255, 0.16);
+      background: linear-gradient(180deg, rgba(42, 27, 70, 0.58), rgba(16, 11, 28, 0.6));
+      box-shadow:
+         inset 0 1px 0 rgba(255, 255, 255, 0.08),
+         0 12px 34px rgba(0, 0, 0, 0.4);
+   }
+
+   /* Barra superior: 3 puntos + etiqueta. */
+   :global(html.js) .tech-card__bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      border-bottom: 1px solid rgba(129, 73, 226, 0.14);
+      background: rgba(129, 73, 226, 0.05);
+   }
+
+   :global(html.js.dark) .tech-card__bar {
+      border-bottom-color: rgba(196, 165, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+   }
+
+   .tech-card__dots {
+      display: flex;
+      gap: 6px;
+   }
+
+   .tech-card__dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(129, 73, 226, 0.35);
+   }
+
+   .tech-card__dots span:nth-child(2) {
+      background: rgba(129, 73, 226, 0.6);
+   }
+
+   .tech-card__dots span:nth-child(3) {
+      background: #8149e2;
+   }
+
+   .tech-card__label {
+      margin-left: auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      color: rgba(60, 40, 100, 0.55);
+   }
+
+   :global(html.js.dark) .tech-card__label {
+      color: rgba(255, 255, 255, 0.4);
+   }
+
+   /* Enlaces: se encienden en hover/focus. */
+   :global(html.js) .tech-card--interactive:hover .tech-card__glow,
+   :global(html.js) .tech-card--interactive:focus-visible .tech-card__glow {
+      opacity: 0.8;
+      inset: 0 -2%;
+   }
+
+   :global(html.js) .tech-card--interactive:hover .tech-card__win,
+   :global(html.js) .tech-card--interactive:focus-visible .tech-card__win {
+      border-color: rgba(129, 73, 226, 0.6);
+   }
+
+   :global(html.js.dark) .tech-card--interactive:hover .tech-card__win,
+   :global(html.js.dark) .tech-card--interactive:focus-visible .tech-card__win {
+      border-color: rgba(196, 165, 255, 0.5);
+   }
+
+   :global(html.js) .tech-card--interactive:hover .tech-card__dots span:nth-child(3),
+   :global(html.js) .tech-card--interactive:focus-visible .tech-card__dots span:nth-child(3) {
+      background: #fff;
+      box-shadow: 0 0 6px #c4a5ff;
+   }
+
+   @media (prefers-reduced-motion: no-preference) {
+      :global(html.js) .tech-card__glow {
+         transition:
+            opacity 0.45s ease,
+            inset 0.45s ease;
+      }
+
+      :global(html.js) .tech-card__win,
+      .tech-card__dots span {
+         transition:
+            border-color 0.3s,
+            background-color 0.3s,
+            box-shadow 0.3s;
+      }
+   }
+</style>

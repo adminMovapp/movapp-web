@@ -30,25 +30,35 @@ export const NOSOTROS_VISION = [
 export const NOSOTROS_VALORES = [
    {
       title: 'Confianza',
+      icon: 'escudo',
+      color: '#34d399',
       text: 'Construimos relaciones basadas en seguridad, respeto y responsabilidad. Queremos que cada persona sepa que está en un lugar donde será escuchada, orientada y acompañada con seriedad.',
    },
    {
       title: 'Transparencia',
+      icon: 'ojo',
+      color: '#38bdf8',
       text: 'Hablamos claro, sin falsas promesas ni procesos confusos. Explicamos cada paso con honestidad para que las personas puedan tomar decisiones informadas y seguras.',
    },
    {
       title: 'Empatía',
+      icon: 'corazon',
+      color: '#fb7185',
       text: 'Entendemos que detrás de cada caso hay miedo, presión y preocupación real. Escuchamos sin juzgar y acompañamos con humanidad a quienes buscan recuperar su tranquilidad.',
    },
    {
       title: 'Innovación',
+      icon: 'chispa',
+      color: '#fbbf24',
       text: 'Usamos la tecnología, las soluciones digitales y la mejora constante para responder a los nuevos riesgos del entorno digital y ofrecer servicios cada vez más efectivos.',
    },
    {
       title: 'Compromiso social',
+      icon: 'personas',
+      color: '#c084fc',
       text: 'Trabajamos para generar conciencia, prevenir doxing y ayudar a que más personas conozcan sus derechos. MOVAPP no solo atiende casos: busca crear un impacto positivo en la sociedad.',
    },
-];
+] as const;
 
 export const NOSOTROS_QUE_HACEMOS = [
    {
