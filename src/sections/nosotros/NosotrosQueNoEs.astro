@@ -1,0 +1,555 @@
+---
+// "Qué NO es MOVAPP" (H2) + aviso de imitadores + ul > li (anotación del
+// wireframe: "lista; cada punto es un li, no es tabla").
+// Móvil: texto arriba y la lista debajo. Escritorio: texto a la izquierda y
+// la lista a la derecha.
+//
+// Animación: adaptación de "Agent Relay" (React Bits, micro, MIT + Commons
+// Clause) sin React. Un nodo con la "M" de MOVAPP a la izquierda con un cable curvo hacia
+// cada punto; un pulso recorre el cable hasta el punto activo, la M da una vuelta y
+// el ícono del punto "rebota" al llegar. Cada punto tiene ícono y color
+// propios (NOSOTROS_QUE_NO_ES); el color del punto activo (--tint) tiñe nodo,
+// cable y pulso. El original es un selector (radiogroup);
+// aquí los puntos son afirmaciones, así que la lista sigue siendo un ul y el
+// pulso recorre los puntos solo, en ciclo, mientras la sección está en
+// pantalla. Pasar el cursor (o tocar) un punto lo activa y pausa el ciclo.
+// Nodo y cables son decorativos (aria-hidden) y solo existen con JS: sin JS
+// queda la lista con sus íconos, con el texto completo.
+import { getImage } from 'astro:assets';
+import StarField from '@components/decorative/StarField.astro';
+import ImgLogoM from '@assets/logo_resp_blanco.webp';
+import { CARD_STYLE } from '@constants/cardStyles';
+import { NOSOTROS_QUE_NO_ES } from '@constants/nosotros.ts';
+
+// La "M" del menú (logo_resp) como máscara: se pinta con el color activo.
+const logoM = await getImage({ src: ImgLogoM, width: 120, format: 'webp' });
+
+// Íconos de trazo (24x24) por punto; el "no" lo pone la insignia con X.
+const QNE_ICONS: Record<(typeof NOSOTROS_QUE_NO_ES)[number]['icon'], string[]> = {
+   // Préstamos: billete.
+   billete: [
+      'M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z',
+      'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+      'M6 12h.01M18 12h.01',
+   ],
+   // Abogados: balanza.
+   balanza: ['M12 3v18', 'M7 21h10', 'M5 7h14', 'M5 7l-3 6a3 3 0 0 0 6 0l-3-6', 'M19 7l-3 6a3 3 0 0 0 6 0l-3-6'],
+   // Reparadora de crédito: tarjeta.
+   tarjeta: ['M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M2 10h20', 'M6 15h4'],
+   // Historial crediticio: documento.
+   historial: ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z', 'M14 3v5h5', 'M9 13h6', 'M9 17h4'],
+   // Cobranza: teléfono.
+   telefono: [
+      'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z',
+   ],
+};
+---
+
+<section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up">
+   <StarField id="nosotros-que-no-es" ambientCount={30} />
+
+   <div
+      class={`relative z-10 grid gap-6 rounded-3xl p-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-10 md:p-10 ${CARD_STYLE}`}
+   >
+      <div>
+         <h2 class="text-3xl font-bold md:text-4xl">
+            <span
+               class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv"
+            >
+               Qué NO es MOVAPP
+            </span>
+         </h2>
+         <p class="mt-4 text-base text-gray-700 dark:text-white/80 md:text-lg">
+            Si alguien te ofrece "préstamos de MOVAPP", es un imitador. No le des tus datos.
+         </p>
+      </div>
+
+      <div class="qne-relay" data-qne-relay style={`--tint:${NOSOTROS_QUE_NO_ES[0].color}`}>
+         <div class="qne-relay__source" aria-hidden="true">
+            <span class="qne-relay__hub" style={`--logo:url(${logoM.src})`}></span>
+            <span class="qne-relay__label">MOVAPP</span>
+         </div>
+
+         <svg class="qne-relay__wires" aria-hidden="true" fill="none" preserveAspectRatio="none"></svg>
+
+         <ul class="qne-relay__list">
+            {
+               NOSOTROS_QUE_NO_ES.map((item) => (
+                  <li
+                     class="qne-relay__option text-sm text-gray-800 dark:text-white/85 md:text-base"
+                     style={`--tint:${item.color}`}
+                     data-tint={item.color}
+                  >
+                     <span class="qne-relay__mark" aria-hidden="true">
+                        <svg
+                           class="qne-relay__icon"
+                           width="20"
+                           height="20"
+                           viewBox="0 0 24 24"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="1.9"
+                           stroke-linecap="round"
+                           stroke-linejoin="round"
+                        >
+                           {QNE_ICONS[item.icon].map((d) => (
+                              <path d={d} />
+                           ))}
+                        </svg>
+                        <span class="qne-relay__no">
+                           <svg
+                              width="8"
+                              height="8"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="4"
+                              stroke-linecap="round"
+                           >
+                              <path d="M6 6l12 12M18 6L6 18" />
+                           </svg>
+                        </span>
+                     </span>
+                     <span class="qne-relay__text">{item.text}</span>
+                     <span class="qne-relay__indicator" aria-hidden="true" />
+                  </li>
+               ))
+            }
+         </ul>
+      </div>
+   </div>
+</section>
+
+<script>
+   const SVG = 'http://www.w3.org/2000/svg';
+   const SEGMENTS = [0.36, 0.22, 0.11, 0.04];
+   const STEP_MS = 2600; // tiempo en cada punto durante el ciclo
+   const DURATION = 900; // viaje del pulso
+
+   document.querySelectorAll<HTMLElement>('[data-qne-relay]').forEach((root) => {
+      const source = root.querySelector<HTMLElement>('.qne-relay__source');
+      const hub = root.querySelector<HTMLElement>('.qne-relay__hub');
+      const wires = root.querySelector<SVGSVGElement>('.qne-relay__wires');
+      const options = Array.from(root.querySelectorAll<HTMLElement>('.qne-relay__option'));
+      if (!source || !hub || !wires || !options.length) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const make = (tag: string, attrs: Record<string, string>) => {
+         const el = document.createElementNS(SVG, tag);
+         Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+         return el;
+      };
+
+      // Cables base (uno por punto), cable activo y pulso de 4 segmentos.
+      const base = options.map(() => make('path', { class: 'qne-relay__wire', 'stroke-width': '1.4' }));
+      const active = make('path', {
+         class: 'qne-relay__wire-active',
+         'stroke-width': '1.6',
+         'stroke-linecap': 'round',
+      });
+      const pulse = make('g', { 'stroke-linecap': 'round' });
+      const trail = SEGMENTS.map((len, i) =>
+         make('path', {
+            pathLength: '1',
+            class: i === 3 ? 'qne-relay__spark' : 'qne-relay__trail',
+            'stroke-opacity': String(i === 3 ? 0.9 : 0.34 + i * 0.25),
+            'stroke-width': String(4 - i * 0.62),
+            'stroke-dasharray': `${len} 2`,
+            'stroke-dashoffset': '.45',
+            opacity: '0',
+         }),
+      );
+      trail.forEach((p) => pulse.appendChild(p));
+      [...base, active, pulse].forEach((el) => wires.appendChild(el));
+
+      let current = 0;
+      let paths: string[] = [];
+
+      // Las filas cambian de alto según el texto: se mide en vivo.
+      function layout() {
+         const box = wires!.getBoundingClientRect();
+         const w = box.width;
+         const h = root.clientHeight;
+         if (!w || !h) return;
+         wires!.setAttribute('viewBox', `0 0 ${w} ${h}`);
+         const src = source!.getBoundingClientRect();
+         const sy = src.top + src.height / 2 - box.top;
+         paths = options.map((li) => {
+            const r = li.getBoundingClientRect();
+            const y = r.top + r.height / 2 - box.top;
+            return `M0 ${sy} C${w * 0.57} ${sy} ${w * 0.43} ${y} ${w} ${y}`;
+         });
+         base.forEach((p, i) => p.setAttribute('d', paths[i]));
+         const d = paths[current];
+         active.setAttribute('d', d);
+         trail.forEach((p) => p.setAttribute('d', d));
+      }
+
+      let running: Animation[] = [];
+      function select(i: number, animate: boolean) {
+         current = i;
+         root.style.setProperty('--tint', options[i].dataset.tint ?? '#8149e2');
+         options.forEach((li, k) => li.toggleAttribute('data-current', k === i));
+         layout();
+         running.forEach((a) => a.cancel());
+         running = [];
+         if (!animate || reduced.matches) return;
+         running = trail.map((path, k) => {
+            const len = SEGMENTS[k];
+            return path.animate(
+               [
+                  { strokeDashoffset: String(0.08 + len), opacity: 0 },
+                  { strokeDashoffset: String(len - 0.31), opacity: 1, offset: 0.26 },
+                  { strokeDashoffset: String(len - 0.94), opacity: 1, offset: 0.72 },
+                  { strokeDashoffset: String(len - 1.42), opacity: 0 },
+               ],
+               { duration: DURATION, easing: 'cubic-bezier(.36,0,.26,1)' },
+            );
+         });
+         running.push(
+            hub!.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], {
+               duration: DURATION * 0.84,
+               easing: 'cubic-bezier(.2,.82,.22,1)',
+            }),
+         );
+         const mark = options[i].querySelector('.qne-relay__mark');
+         if (mark) {
+            running.push(
+               mark.animate(
+                  [
+                     { transform: 'scale(1)' },
+                     { transform: 'scale(0.9)', offset: 0.28 },
+                     { transform: 'scale(1.09)', offset: 0.58 },
+                     { transform: 'scale(1)' },
+                  ],
+                  { delay: DURATION * 0.5, duration: DURATION * 0.63 },
+               ),
+            );
+         }
+      }
+
+      // Ciclo automático mientras se ve la sección; se pausa con el cursor.
+      let timer = 0;
+      let visible = false;
+      let hovering = false;
+      const stop = () => {
+         clearInterval(timer);
+         timer = 0;
+      };
+      const play = () => {
+         stop();
+         if (!visible || hovering || reduced.matches) return;
+         timer = window.setInterval(() => select((current + 1) % options.length, true), STEP_MS);
+      };
+
+      options.forEach((li, i) => {
+         li.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') hovering = true;
+            stop();
+            if (i !== current) select(i, true);
+         });
+         li.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse') hovering = false;
+            play();
+         });
+         li.addEventListener('click', () => {
+            if (i !== current) select(i, true);
+            play(); // en táctil reinicia el ciclo desde el punto tocado
+         });
+      });
+
+      root.setAttribute('data-ready', '');
+      select(0, false);
+      new ResizeObserver(layout).observe(root);
+
+      new IntersectionObserver(
+         (entries) => {
+            const now = entries.some((e) => e.isIntersecting);
+            if (now && !visible) {
+               visible = true;
+               select(current, true);
+               play();
+            } else if (!now && visible) {
+               visible = false;
+               stop();
+            }
+         },
+         { threshold: 0.35 },
+      ).observe(root);
+   });
+</script>
+
+<style>
+   /* Sin JS (o antes de que corra el script): lista simple con sus X. */
+   .qne-relay__list {
+      display: grid;
+      gap: 0.625rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+   }
+
+   .qne-relay__option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 0 0 1px rgba(129, 73, 226, 0.12);
+   }
+
+   :global(.dark) .qne-relay__option {
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+   }
+
+   .qne-relay__mark {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 2.25rem;
+      height: 2.25rem;
+      position: relative;
+      border-radius: 0.75rem;
+      color: color-mix(in srgb, var(--tint), #000 30%);
+      background: color-mix(in srgb, var(--tint) 16%, transparent);
+   }
+
+   :global(.dark) .qne-relay__mark {
+      color: var(--tint);
+      background: color-mix(in srgb, var(--tint) 15%, transparent);
+   }
+
+   /* Insignia con X: el "no" de cada punto. */
+   .qne-relay__no {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      display: grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      color: #fff;
+      background: #ef4444;
+      box-shadow: 0 0 0 2px #fff;
+   }
+
+   :global(.dark) .qne-relay__no {
+      box-shadow: 0 0 0 2px #141118;
+   }
+
+   .qne-relay__text {
+      min-width: 0;
+      flex: 1;
+      line-height: 1.35;
+   }
+
+   .qne-relay__indicator {
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--tint);
+      box-shadow: 0 0 8px var(--tint);
+      opacity: 0;
+      scale: 0.4;
+   }
+
+   .qne-relay__source,
+   .qne-relay__wires {
+      display: none;
+   }
+
+   /* Con JS: nodo + cables + lista en fila. */
+   .qne-relay[data-ready] {
+      position: relative;
+      display: flex;
+      align-items: center;
+   }
+
+   .qne-relay[data-ready] .qne-relay__source {
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      color: color-mix(in srgb, var(--tint), #000 25%);
+      background: #fff;
+      box-shadow:
+         0 0 0 1px color-mix(in srgb, var(--tint) 45%, transparent),
+         0 2px 14px color-mix(in srgb, var(--tint) 35%, transparent);
+   }
+
+   :global(.dark) .qne-relay[data-ready] .qne-relay__source {
+      color: var(--tint);
+      background: #19151f;
+      box-shadow:
+         0 0 0 1px color-mix(in srgb, var(--tint) 55%, transparent),
+         0 0 26px color-mix(in srgb, var(--tint) 45%, transparent);
+   }
+
+   /* "M" de MOVAPP (695x540): máscara rellena con el color activo. */
+   .qne-relay__hub {
+      display: block;
+      width: 24px;
+      height: 19px;
+      background-color: currentColor;
+      -webkit-mask: var(--logo) center / contain no-repeat;
+      mask: var(--logo) center / contain no-repeat;
+   }
+
+   .qne-relay__label {
+      position: absolute;
+      top: calc(100% + 6px);
+      font-size: 10px;
+      line-height: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      color: #6b6b75;
+   }
+
+   :global(.dark) .qne-relay__label {
+      color: rgba(255, 255, 255, 0.55);
+   }
+
+   /* Cables fuera del flujo: si el SVG participara en el alto de la fila,
+      su viewBox (medido del alto de la fila) lo haría crecer sin volver a
+      encoger. El hueco lo reserva el margen de la lista. */
+   .qne-relay[data-ready] .qne-relay__wires {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 44px;
+      width: 28px;
+      height: 100%;
+      overflow: visible;
+   }
+
+   .qne-relay[data-ready] .qne-relay__list {
+      flex: 1;
+      min-width: 0;
+      margin-left: 28px;
+   }
+
+   .qne-relay__wires :global(.qne-relay__wire) {
+      stroke: currentColor;
+      opacity: 0.16;
+      color: #8149e2;
+   }
+
+   :global(.dark) .qne-relay__wires :global(.qne-relay__wire) {
+      color: #fff;
+   }
+
+   .qne-relay__wires :global(.qne-relay__wire-active),
+   .qne-relay__wires :global(.qne-relay__trail) {
+      stroke: var(--tint);
+   }
+
+   .qne-relay__wires :global(.qne-relay__wire-active) {
+      opacity: 0.85;
+   }
+
+   :global(.dark) .qne-relay__wires :global(.qne-relay__trail) {
+      stroke: color-mix(in srgb, var(--tint), #fff 35%);
+   }
+
+   .qne-relay__wires :global(.qne-relay__spark) {
+      stroke: #fff;
+   }
+
+   .qne-relay__option[data-current] {
+      background: color-mix(in srgb, var(--tint) 12%, #fff);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 55%, transparent);
+   }
+
+   :global(.dark) .qne-relay__option[data-current] {
+      background: color-mix(in srgb, var(--tint) 13%, transparent);
+      box-shadow:
+         0 0 0 1px color-mix(in srgb, var(--tint) 55%, transparent),
+         0 0 24px color-mix(in srgb, var(--tint) 18%, transparent);
+   }
+
+   .qne-relay__option[data-current] .qne-relay__mark {
+      color: #14111a;
+      background: var(--tint);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--tint) 55%, transparent);
+   }
+
+   .qne-relay__option[data-current] .qne-relay__indicator {
+      opacity: 1;
+      scale: 1;
+   }
+
+   .qne-relay[data-ready] .qne-relay__option {
+      cursor: default;
+   }
+
+   @media (min-width: 768px) {
+      .qne-relay[data-ready] .qne-relay__source {
+         width: 58px;
+         height: 58px;
+         border-radius: 20px;
+      }
+
+      .qne-relay__hub {
+         width: 31px;
+         height: 24px;
+      }
+
+      .qne-relay__label {
+         font-size: 12px;
+         top: calc(100% + 8px);
+      }
+
+      .qne-relay[data-ready] .qne-relay__wires {
+         left: 58px;
+         width: 72px;
+      }
+
+      .qne-relay[data-ready] .qne-relay__list {
+         margin-left: 72px;
+      }
+
+      .qne-relay__list {
+         gap: 0.75rem;
+      }
+
+      .qne-relay__option {
+         padding: 0.5rem 1rem 0.5rem 0.5rem;
+      }
+
+      .qne-relay__mark {
+         width: 2.5rem;
+         height: 2.5rem;
+      }
+   }
+
+   @media (prefers-reduced-motion: no-preference) {
+      .qne-relay__source {
+         transition:
+            color 0.4s,
+            box-shadow 0.4s;
+      }
+
+      .qne-relay__wires :global(.qne-relay__wire-active) {
+         transition: stroke 0.4s;
+      }
+
+      .qne-relay__option,
+      .qne-relay__mark,
+      .qne-relay__indicator {
+         transition:
+            background-color 0.24s,
+            color 0.24s,
+            box-shadow 0.24s,
+            scale 0.25s cubic-bezier(0.15, 0.8, 0.2, 1.3),
+            opacity 0.2s;
+      }
+   }
+</style>

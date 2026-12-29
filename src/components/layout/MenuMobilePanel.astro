@@ -8,14 +8,15 @@ import ArrowIcon from '@assets/ArrowIcon.astro';
 const topLinks = [
    { href: '/', label: 'Inicio' },
    { href: '/el-hack/', label: 'Hack' },
+   { href: '/nosotros/', label: 'Nosotros' },
 ];
 
 // Mismo agrupamiento que el submenú "Contenido" del header de escritorio
 // (Header.astro) -- ver ese archivo para la fuente de verdad de estos enlaces.
 //
 // "Movapp"/"Colaboraciones"/"Mente digital"/"Nuestras redes" quitados del
-// menú (2026-09-02, a pedido explícito). /nosotros sigue existiendo solo como
-// 301 a Home (no se vuelve a publicar); /collaborations, /mind, /red quedan
+// menú (2026-09-02, a pedido explícito). /nosotros/ volvió como página propia
+// (2026-12-23): footer y, desde el 2026-12-24, este menú (debajo de Hack); /collaborations, /mind, /red quedan
 // fuera de este deploy (siguiente fase).
 const contentLinks = [
    { href: '/aplicaciones-prestamo/', label: 'Aplicaciones' },

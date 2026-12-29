@@ -1,0 +1,28 @@
+---
+// "Cómo trabajamos" (H2) + ol > li (anotación del wireframe). El título de
+// cada paso es <strong>, no encabezado.
+// Móvil: una columna. Escritorio: tres pasos lado a lado.
+import StarField from '@components/decorative/StarField.astro';
+import { NOSOTROS_PASOS } from '@constants/nosotros.ts';
+---
+
+<section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up">
+   <StarField id="nosotros-como-trabajamos" ambientCount={30} />
+
+   <h2 class="relative z-10 text-3xl font-bold md:text-4xl">
+      <span class="gradient-text-move bg-gradient-to-r from-gray-900 to-purple_mv bg-clip-text text-transparent dark:from-white dark:to-purple_mv">
+         Cómo trabajamos
+      </span>
+   </h2>
+
+   <ol class="relative z-10 mt-6 grid gap-6 md:mt-10 md:grid-cols-3 md:gap-10">
+      {
+         NOSOTROS_PASOS.map((paso) => (
+            <li class="border-t border-purple_mv/30 pt-4 dark:border-white/15">
+               <strong class="block text-base font-bold text-text_banner md:text-lg">{paso.title}</strong>
+               <p class="mt-2 text-base text-gray-700 dark:text-white/80">{paso.text}</p>
+            </li>
+         ))
+      }
+   </ol>
+</section>

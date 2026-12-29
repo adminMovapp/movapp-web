@@ -17,8 +17,7 @@ import { parseSpanishDate } from '@utils/schema.js';
 //   categoría y /blog/<slug>/ es un artículo: no comparten sitemap.
 // - Solo URLs publicadas, 200, canónicas e indexables, alcanzables desde el
 //   sitio (menú, footer, buscador o enlaces reales). Fuera: utilitarias
-//   (404/410/301/302/notfound/success/failure/pending), huérfanas (/nosotros,
-//   /red, /mind, /collaborations, /recursos) y categorías "en espera".
+//   (404/410/301/302/notfound/success/failure/pending), huérfanas (/red, /mind, /collaborations, /recursos) y categorías "en espera".
 // - Todas las rutas con barra final (convención del sitio, withTrailingSlash
 //   en @utils/config.jsx): sin barra, cada <loc> sería un 301.
 // - Sin priority ni changefreq: Google los ignora; la guía pide retirarlos.
@@ -90,6 +89,7 @@ const STATIC_PAGES: SitemapEntry[] = [
    { path: '/testimonios/', lastmod: '2026-08-27' }, // 9fca017 Actualización web 1
    { path: '/preguntas-frecuentes/', lastmod: '2026-08-27' }, // 9fca017 Actualización web 1
    { path: '/prensa/', lastmod: '2026-09-29' }, // 5a2c16a Landing preliminar Prensa
+   { path: '/nosotros/', lastmod: '2026-12-23' }, // Nueva landing Nosotros (quitó el 301 a /)
    { path: '/aviso-de-privacidad/', lastmod: '2026-10-12' }, // 4a0e8d3 Nuevo Aviso y Términos
    { path: '/terminos-y-condiciones/', lastmod: '2026-10-12' }, // 4a0e8d3 Nuevo Aviso y Términos
 ];

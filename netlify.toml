@@ -106,10 +106,8 @@
 # Migración desde el sitio WordPress anterior (movapp.org)
 # ============================================================
 
-[[redirects]]
-  from = "/nosotros/"
-  to = "/"
-  status = 301
+# /nosotros/ -> / (301) se quitó el 2026-12-23: la página se publica de
+# nuevo en la misma URL (src/pages/nosotros.astro).
 
 [[redirects]]
   from = "/que-tan-confiable-es-movapp/"

@@ -57,6 +57,8 @@ import { PRESTAFACIL_FAQS } from '@constants/prestafacilFaqs.ts';
 import { FORTAPRESTA_FAQS } from '@constants/fortaprestaFaqs.ts';
 import { MEXICASH_FAQS } from '@constants/mexicashFaqs.ts';
 import { STARPRESTA_FAQS } from '@constants/starprestaFaqs.ts';
+import { NOSOTROS_EQUIPO } from '@constants/nosotros.ts';
+import { URLS } from '@utils/config.jsx';
 
 // ============================================================
 // 1. DATOS DE LAS ENTIDADES
@@ -800,6 +802,75 @@ export const PAGE_SCHEMA = {
       // BreadcrumbList salen de aquí (Breadcrumbs.astro lee `parents`).
       breadcrumb: 'Evaluaciones',
       parents: [BLOG],
+   },
+
+   // --- Nosotros (documento "Nosotros", dic. 2026): AboutPage cuyo tema y
+   // entidad principal es la Organization, + Organization (aquí sí completa,
+   // con founder/employee del equipo visible) + un Person por integrante +
+   // BreadcrumbList. Los Person usan el MISMO @id que su landing de autor
+   // (/autor/<slug>/#person, ver generateProfilePageGraph), así Google los
+   // une con el ProfilePage y con la firma de los artículos. El equipo sale
+   // de NOSOTROS_EQUIPO (@constants/nosotros.ts), la misma lista que pinta
+   // NosotrosEquipo.astro: sumar a alguien ahí lo agrega a `employee` solo.
+   '/nosotros': {
+      type: 'AboutPage',
+      name: 'Nosotros | MOVAPP',
+      description:
+         'Conoce MOVAPP: quiénes somos, qué hacemos y qué no, nuestro equipo y cómo verificar que hablas con nosotros si una app de préstamos te acosa.',
+      breadcrumb: 'Nosotros',
+      build: (request) => {
+         const cfg = getSiteConfig(request);
+         const route = '/nosotros';
+         const page = PAGE_SCHEMA[route];
+         const orgRef = ref('/', 'organization', cfg);
+         const personRefs = NOSOTROS_EQUIPO.map((m) => ref(m.profilePath, 'person', cfg));
+         return generateGraph([
+            {
+               '@type': 'AboutPage',
+               '@id': nodeId(route, 'webpage', cfg),
+               url: abs(route, cfg),
+               name: page.name,
+               description: page.description,
+               inLanguage: cfg.site.language,
+               isPartOf: ref('/', 'website', cfg),
+               about: orgRef,
+               mainEntity: orgRef,
+               breadcrumb: ref(route, 'breadcrumb', cfg),
+            },
+            {
+               '@type': 'Organization',
+               '@id': nodeId('/', 'organization', cfg),
+               name: 'MOVAPP',
+               url: abs('/', cfg),
+               logo: cfg.logoUrl,
+               foundingDate: SCHEMA_DATA.organization.foundingDate,
+               description:
+                  'Organización que ayuda a personas afectadas por apps de préstamo no reguladas (montadeudas) con asesoría personalizada, apoyo psicológico y El Hack.',
+               founder: ref(NOSOTROS_EQUIPO.find((m) => m.author.slug === 'erik-mann')?.profilePath, 'person', cfg),
+               employee: personRefs,
+               contactPoint: {
+                  '@type': 'ContactPoint',
+                  telephone: SCHEMA_DATA.organization.contactPoint.telephone,
+                  contactType: 'customer support',
+                  availableLanguage: 'es',
+               },
+               sameAs: [URLS.tiktok, URLS.facebook, URLS.instagram, URLS.youtube],
+            },
+            ...NOSOTROS_EQUIPO.map((m) =>
+               prune({
+                  '@type': 'Person',
+                  '@id': nodeId(m.profilePath, 'person', cfg),
+                  name: m.author.name,
+                  honorificPrefix: m.author.honorificPrefix,
+                  jobTitle: m.jobTitle,
+                  url: abs(m.profilePath, cfg),
+                  worksFor: orgRef,
+                  sameAs: m.author.linkedinUrl ? [m.author.linkedinUrl] : undefined,
+               }),
+            ),
+            generateBreadcrumbSchema([{ name: page.breadcrumb, path: route }], request, { id: route }),
+         ]);
+      },
    },
 
    // --- P18 / P19 Legales.
