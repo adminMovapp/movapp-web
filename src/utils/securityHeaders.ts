@@ -45,6 +45,8 @@
 //    de imagen /c3po.jpg, por eso va en script-src e img-src.
 //  - apiOrigin: PUBLIC_API_LINK, fetch desde el navegador (src/api/api.jsx,
 //    success.astro). Cambia por entorno, por eso es parámetro.
+//  - api.movapp.org: GET /banner desde el navegador en las páginas
+//    prerenderizadas (LiveBannerClient.astro).
 //  - ws:/wss: solo en `astro dev` (HMR de Vite).
 //
 // NO incluidos porque hoy no se usan (agregar si se reactivan):
@@ -71,6 +73,7 @@ export interface SecurityHeaderOptions {
 export type CspDirectives = Record<string, string[]>;
 
 const SELF = "'self'";
+const LIVE_API = 'https://api.movapp.org';
 
 // Devuelve el origen de una URL http(s) válida; undefined ante cualquier
 // otra cosa (vacío, undefined, texto suelto). Nunca cae a un comodín: si
@@ -115,7 +118,8 @@ export function cspDirectives({ apiOrigin, dev = false }: SecurityHeaderOptions 
       ],
       'connect-src': [
          SELF,
-         ...(apiOrigin ? [apiOrigin] : []),
+         LIVE_API,
+         ...(apiOrigin && apiOrigin !== LIVE_API ? [apiOrigin] : []),
          'https://*.google-analytics.com',
          'https://analytics.google.com',
          'https://*.analytics.google.com',

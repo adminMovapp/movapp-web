@@ -25,7 +25,8 @@ import MenuDesktopPanel from '@components/layout/MenuDesktopPanel.astro';
 import MobileSearchBackdrop from '@components/layout/MobileSearchBackdrop.astro';
 import Footer from '@components/layout/Footer.astro';
 import LiveBanner from '@components/layout/LiveBanner.astro';
-import { getLiveStatus } from '@api/liveStatus.ts';
+import LiveBannerClient from '@components/layout/LiveBannerClient.astro';
+import { getLiveStatus, DEFAULT_LIVE_URL } from '@api/liveStatus.ts';
 import Preloader from '@/components/layout/Preloader.astro';
 import BackgroundGrid from '@components/layout/BackgroundGrid.astro';
 
@@ -109,18 +110,20 @@ const siteConfig = getSiteConfig(Astro.request);
 
 /*
    Banner "Estamos en vivo en TikTok" (LiveBanner.astro). Lo enciende el
-   backend de Movapp vía LIVE_STATUS_API_URL -- control maestro "enabled" +
-   ventana de horario opcional, ver src/api/liveStatus.ts -- así Social Media
-   lo programa sin redeploy ni intervención de TI en cada transmisión.
+   backend de Movapp (api.movapp.org/banner, campo "activo", ver
+   src/api/liveStatus.ts), sin redeploy en cada transmisión.
    Reemplaza al viejo HeaderLayer.astro (PUBLIC_SHOW_HEADER_LAYER), que se
    definía al compilar y exigía un redeploy por live.
 
-   No en páginas prerenderizadas (el blog): se sirven desde el CDN y
-   quedarían con el estado del momento del build. ?live=preview lo fuerza
-   para revisar el diseño, solo fuera de producción (stage/local).
+   Las páginas prerenderizadas (artículos y categorías del blog, autores) se
+   sirven desde el CDN y quedarían con el estado del momento del build: ahí
+   lo consulta el navegador (LiveBannerClient.astro). La 410 no lo lleva.
+   ?live=preview lo fuerza para revisar el diseño, solo fuera de producción
+   (stage/local).
 */
+const liveClient = !hideChrome && Astro.isPrerendered && Astro.routePattern !== '/410';
 const livePreview = !Astro.isPrerendered && !siteConfig.isProduction && Astro.url.searchParams.get('live') === 'preview';
-const liveStatus = hideChrome || Astro.isPrerendered ? null : livePreview ? { active: true, title: '' } : await getLiveStatus();
+const liveStatus = hideChrome || Astro.isPrerendered ? null : livePreview ? { active: true, url: DEFAULT_LIVE_URL } : await getLiveStatus();
 
 /*
    Meta description: la de la prop manda; si la página no pasa ninguna, se usa
@@ -455,7 +458,8 @@ const schemaJson = JSON.stringify(pageSchema);
 
       {!hideChrome && <Header />}
 
-      {liveStatus?.active && <LiveBanner title={liveStatus.title} />}
+      {liveStatus?.active && <LiveBanner url={liveStatus.url} />}
+      {liveClient && <LiveBannerClient allowPreview={!siteConfig.isProduction} />}
 
       {/*
          overflow-x: clip (estilo inline: se aplica con o sin JS/Tailwind).

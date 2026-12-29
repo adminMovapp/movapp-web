@@ -1,0 +1,120 @@
+---
+// Versión de LiveBanner para páginas prerenderizadas (artículos y categorías
+// del blog, landings de autor). Su HTML se genera en el build y lo sirve el
+// CDN, así que el estado del live no puede venir en él: lo consulta el
+// navegador al abrir la página. En las páginas SSR se usa LiveBanner directo.
+//
+// La cinta viaja dentro de un <template>: inerte, no se ve ni la leen los
+// buscadores ni quien no tiene JavaScript. Solo se inserta si el live está
+// activo, y sin mover de golpe lo que la persona está leyendo:
+//  - Último estado guardado hace menos de 1 min (sessionStorage): se inserta
+//    antes de pintar el contenido, igual que en SSR.
+//  - Arriba de la página: cinta y contenido bajan juntos, deslizándose.
+//  - Con scroll: se compensa el alto de la cinta y el texto no se mueve; solo
+//    entra la cinta por arriba. Excepción: si se llegó por un enlace a un
+//    ancla (#fuente-3) y la cinta taparía ese destino, se desliza.
+//
+// connect-src de la CSP permite https://api.movapp.org (securityHeaders.ts y
+// netlify.toml). Si LIVE_STATUS_API_URL apunta a otro host, agregarlo ahí.
+import LiveBanner from '@components/layout/LiveBanner.astro';
+import { getApiUrl, DEFAULT_LIVE_URL } from '@api/liveStatus.ts';
+
+interface Props {
+   /** Permite ?live=preview (solo fuera de producción). */
+   allowPreview: boolean;
+}
+
+const { allowPreview } = Astro.props;
+const apiUrl = getApiUrl();
+---
+
+<template id="live-banner-template"><LiveBanner url={DEFAULT_LIVE_URL} /></template>
+
+<script is:inline define:vars={{ apiUrl, allowPreview }}>
+   (function () {
+      var KEY = 'mv_live';
+      var TTL = 60 * 1000;
+      var tpl = document.getElementById('live-banner-template');
+      if (!tpl || !tpl.content) return;
+
+      function insert(url) {
+         var node = tpl.content.cloneNode(true);
+         // Misma regla que safeLiveUrl() en liveStatus.ts: solo https de
+         // tiktok.com; si no, queda el enlace por defecto del template.
+         if (typeof url === 'string' && /^https:\/\/([a-z0-9-]+\.)*tiktok\.com(\/|$)/i.test(url.trim())) {
+            node.querySelector('#live-banner-tiktok').href = url.trim();
+         }
+         tpl.parentNode.insertBefore(node, tpl);
+         return document.getElementById('live-banner-tiktok');
+      }
+
+      // ¿Se llegó por un ancla cuyo destino quedaría debajo de la cinta?
+      function hashTargetCovered() {
+         if (location.hash.length < 2) return false;
+         var target;
+         try {
+            target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+         } catch (e) {}
+         if (!target) return false;
+         var top = target.getBoundingClientRect().top;
+         return top >= 0 && top < 125; // header (74) + cinta (46) + margen
+      }
+
+      function reveal(url) {
+         var root = document.documentElement;
+         var main = document.querySelector('main');
+         // Todavía sin contenido o sin estilos: no hay nada que desplazar.
+         if (!main || !root.classList.contains('js')) {
+            insert(url);
+            return;
+         }
+         var keepText = window.scrollY > 0 && !hashTargetCovered();
+         // El ajuste automático del navegador no existe en todos (Safari):
+         // se apaga y se compensa a mano, igual en todas partes.
+         root.style.overflowAnchor = 'none';
+         var banner = insert(url);
+         var h = banner.offsetHeight;
+         if (keepText) window.scrollBy({ top: h, behavior: 'instant' });
+         if (banner.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var from = [{ transform: 'translateY(-' + h + 'px)' }, { transform: 'none' }];
+            var timing = { duration: 350, easing: 'ease-out' };
+            banner.animate(from, timing);
+            if (!keepText) main.animate(from, timing);
+         }
+         requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+               root.style.overflowAnchor = '';
+            });
+         });
+      }
+
+      if (allowPreview && new URLSearchParams(location.search).get('live') === 'preview') {
+         insert();
+         return;
+      }
+
+      try {
+         var saved = JSON.parse(sessionStorage.getItem(KEY));
+         if (saved && Date.now() - saved.at < TTL) {
+            if (saved.on) insert(saved.url);
+            return;
+         }
+      } catch (e) {}
+
+      if (!window.fetch) return;
+      fetch(apiUrl, { cache: 'no-store' })
+         .then(function (res) {
+            if (!res.ok) throw new Error(res.status);
+            return res.json();
+         })
+         .then(function (data) {
+            var banner = (data && data.banner) || {};
+            var on = banner.activo === true;
+            try {
+               sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), on: on, url: banner.url_redireccion }));
+            } catch (e) {}
+            if (on) reveal(banner.url_redireccion);
+         })
+         .catch(function () {}); // API caída: sin banner, la página sigue igual
+   })();
+</script>

@@ -1,8 +1,7 @@
 ---
 // Banner "Estamos en vivo en TikTok". Layout.astro decide si se monta (ver
-// src/api/liveStatus.ts: control maestro + ventana de horario desde el
-// backend); este componente solo pinta. El enlace es SIEMPRE el live del perfil
-// de la empresa (URLS.tiktok + "/live"), estático a propósito.
+// src/api/liveStatus.ts: lo enciende el backend); este componente solo pinta.
+// El enlace llega ya validado desde ahí (siempre es de tiktok.com).
 //
 // Toda la cinta es el <a>: no hay un botón concreto que presionar.
 //
@@ -31,26 +30,20 @@
 // carga global.css (ver skill Rendimiento). Lo visual va bajo html.js: sin
 // JavaScript queda un enlace de texto simple, con el texto íntegro. Solo se
 // animan transform/opacity/background-position (compositor, sin reflow).
-import { URLS } from '@utils/config.jsx';
-
 interface Props {
-   title?: string;
+   url: string;
 }
 
-const { title } = Astro.props;
-
-// /live del perfil: TikTok abre directo la transmisión en curso. Solo aquí;
-// el footer y el menú siguen apuntando al perfil (URLS.tiktok).
-const LIVE_URL = `${URLS.tiktok.replace(/\/+$/, '')}/live`;
+const { url } = Astro.props;
 ---
 
 <a
    id="live-banner-tiktok"
    class="live-banner"
-   href={LIVE_URL}
+   href={url}
    target="_blank"
    rel="noopener noreferrer"
-   aria-label={title ? `En vivo: ${title}. Ver en TikTok` : 'En vivo: estamos transmitiendo en TikTok. Ver ahora'}
+   aria-label="En vivo: estamos transmitiendo en TikTok. Ver ahora"
    data-ga-event="live_click"
    data-cta="tiktok_live_banner"
    data-destination-type="tiktok"
@@ -67,15 +60,7 @@ const LIVE_URL = `${URLS.tiktok.replace(/\/+$/, '')}/live`;
       </span>
 
       <span class="lb-text">
-         {
-            title ? (
-               title
-            ) : (
-               <>
-                  <span class="lb-desk">Estamos transmitiendo </span>en TikTok
-               </>
-            )
-         }
+         <span class="lb-desk">Estamos transmitiendo </span>en TikTok
       </span>
 
       <span class="lb-cta">
@@ -296,6 +281,12 @@ const LIVE_URL = `${URLS.tiktok.replace(/\/+$/, '')}/live`;
    /* Texto según ancho: en móvil la versión corta */
    :global(html.js) .lb-desk {
       display: none;
+   }
+
+   /* Enlaces a anclas (#fuente-3, #preguntas-frecuentes): suma el alto de la
+      cinta al scroll-margin de cada destino para que no quede tapado. */
+   :global(html.js:has(#live-banner-tiktok)) {
+      scroll-padding-top: 46px;
    }
 
    @media (min-width: 768px) {
