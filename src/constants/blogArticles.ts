@@ -150,6 +150,7 @@ export type SeoArticleInput = Omit<
 
 import { findAuthorByName } from '@constants/authors.ts';
 import { BUEN_FIN_ARTICLE } from '@constants/blog-articles/buen-fin-apps-montadeudas.ts';
+import { CUESTA_ENERO_ARTICLE } from '@constants/blog-articles/cuesta-enero.ts';
 import { EC3_FORUM_ARTICLE } from '@constants/blog-articles/ec3-cyber-innovation-forum-2026-europol.ts';
 import { JOINT_ESAS_ARTICLE } from '@constants/blog-articles/joint-esas-consumer-protection-day-roma.ts';
 import { LECREDI_ARTICLE } from '@constants/blog-articles/lecredi-es-confiable.ts';
@@ -158,6 +159,7 @@ import { MONTADEUDAS_ALERTAS_ARTICLE } from '@constants/blog-articles/montadeuda
 import { OCTOPUS_ARTICLE } from '@constants/blog-articles/octopus-conference-2026-ciberdelincuencia-ia-extorsion.ts';
 import { ROBO_IDENTIDAD_ARTICLE } from '@constants/blog-articles/robo-identidad.ts';
 import { ART_001 } from '@constants/blog-articles/prestamax-es-confiable.ts';
+import { PRESTAMOS_GOTA_GOTA_ARTICLE } from '@constants/blog-articles/prestamos-gota-gota.ts';
 import { PRESTAMOS_URGENTES_ARTICLE } from '@constants/blog-articles/prestamos-urgentes-sin-checar-buro.ts';
 import { ART_002 } from '@constants/blog-articles/apps-prestamos-confiables.ts';
 import { ART_003 } from '@constants/blog-articles/fast-efectivo-es-confiable.ts';
@@ -330,6 +332,21 @@ const ARTICLES: BlogArticle[] = [
    // "Sobre el autor" de la ficha, sin nombre ni cargo (la firma ya los pinta).
    {
       ...seoArticle(ROBO_IDENTIDAD_ARTICLE),
+      authorBio: { name: 'Erik Mann', text: 'Divulgador sobre montadeudas, extorsión digital y prevención de fraudes.' },
+   },
+   // 2026-12-29, cuesta de enero (Mtra. Dalia Balderas): mismo criterio y
+   // misma bio que préstamos urgentes.
+   {
+      ...seoArticle(CUESTA_ENERO_ARTICLE),
+      authorBio: {
+         name: 'Dalia Guadalupe Balderas López',
+         text: 'Psicóloga clínica y maestra en Psicología Clínica y de la Salud. Dirige la atención psicológica a víctimas de violencia digital en MOVAPP.',
+      },
+   },
+   // 2026-12-30, préstamos gota a gota (noticia, Erik Mann): mismo criterio y
+   // misma bio que robo de identidad.
+   {
+      ...seoArticle(PRESTAMOS_GOTA_GOTA_ARTICLE),
       authorBio: { name: 'Erik Mann', text: 'Divulgador sobre montadeudas, extorsión digital y prevención de fraudes.' },
    },
 ];
