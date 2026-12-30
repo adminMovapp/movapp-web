@@ -45,7 +45,7 @@ const {
    <div class="tech-card__win">
       <div class="tech-card__bar" aria-hidden="true">
          <span class="tech-card__dots"><span></span><span></span><span></span></span>
-         {label && <span class="tech-card__label">{label}</span>}
+         {label && <span class="tech-card__label" aria-hidden="true">{label}</span>}
       </div>
       <div class={`tech-card__body ${bodyClass}`}>
          <slot />

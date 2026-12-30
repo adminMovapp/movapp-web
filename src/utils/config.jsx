@@ -4,6 +4,8 @@
 export const siteConfigData = {
   site: {
     name: "Movapp",
+    // og:site_name (la marca se escribe en mayúsculas, dic. 2026).
+    ogSiteName: "MOVAPP",
     title: "El Hack hacia un nuevo inicio",
     description: "Movapp es una organización que ayuda a víctimas de apps de préstamo montadeudas con asesoría personalizada, apoyo psicológico y El Hack, su servicio para frenar el acoso.",
     author: "Movapp",
@@ -81,6 +83,11 @@ export const URLS = {
 // cuando no recibe "message", y el de /whatsapp/ cuando el link del anuncio
 // no trae "text". Un solo lugar para que no se desincronicen.
 export const WHATSAPP_MENSAJE_PREDETERMINADO = "¡Hola! Quiero más información sobre El Hack.";
+
+// URL de WhatsApp al número principal con mensaje precargado (ButtonContact y
+// el número enlazado de /nosotros/).
+export const whatsappUrl = (message = WHATSAPP_MENSAJE_PREDETERMINADO) =>
+  `https://api.whatsapp.com/send/?phone=${URLS.whatsapp.principal.replace('+', '')}&text=${encodeURIComponent(message)}&type=phone_number&app_absent=0`;
 
 export const SOCIALS = [
   {
