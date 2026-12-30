@@ -24,7 +24,9 @@ import MenuMobilePanel from '@components/layout/MenuMobilePanel.astro';
 import MenuDesktopPanel from '@components/layout/MenuDesktopPanel.astro';
 import MobileSearchBackdrop from '@components/layout/MobileSearchBackdrop.astro';
 import Footer from '@components/layout/Footer.astro';
-import HeaderLayer from '@/components/layout/HeaderLayer.astro';
+import LiveBanner from '@components/layout/LiveBanner.astro';
+import LiveBannerClient from '@components/layout/LiveBannerClient.astro';
+import { getLiveStatus, DEFAULT_LIVE_URL } from '@api/liveStatus.ts';
 import Preloader from '@/components/layout/Preloader.astro';
 import BackgroundGrid from '@components/layout/BackgroundGrid.astro';
 
@@ -45,7 +47,6 @@ import { LEAD_VALUE } from '@constants/tracking.ts';
 // navigator.language -- ver src/utils/geo.js.
 const serverCountry = getServerCountry(Astro);
 
-const showHeaderLayer = import.meta.env.PUBLIC_SHOW_HEADER_LAYER === 'true';
 const showPreloader = import.meta.env.PUBLIC_SHOW_PRELOADER === 'true';
 // DIAGNÓSTICO TEMPORAL -- borrar junto con el resto del diagnóstico de
 // "navdebug" una vez resuelto el flote de la barra inferior. ?nochat=1 ya
@@ -106,6 +107,23 @@ interface Props {
 const { title, ogTitle, ogDescription, imageAlt, schema, showGrid = true, disableCopy = false, hideChrome = false } = Astro.props;
 
 const siteConfig = getSiteConfig(Astro.request);
+
+/*
+   Banner "Estamos en vivo en TikTok" (LiveBanner.astro). Lo enciende el
+   backend de Movapp (api.movapp.org/banner, campo "activo", ver
+   src/api/liveStatus.ts), sin redeploy en cada transmisión.
+   Reemplaza al viejo HeaderLayer.astro (PUBLIC_SHOW_HEADER_LAYER), que se
+   definía al compilar y exigía un redeploy por live.
+
+   Las páginas prerenderizadas (artículos y categorías del blog, autores) se
+   sirven desde el CDN y quedarían con el estado del momento del build: ahí
+   lo consulta el navegador (LiveBannerClient.astro). La 410 no lo lleva.
+   ?live=preview lo fuerza para revisar el diseño, solo fuera de producción
+   (stage/local).
+*/
+const liveClient = !hideChrome && Astro.isPrerendered && Astro.routePattern !== '/410';
+const livePreview = !Astro.isPrerendered && !siteConfig.isProduction && Astro.url.searchParams.get('live') === 'preview';
+const liveStatus = hideChrome || Astro.isPrerendered ? null : livePreview ? { active: true, url: DEFAULT_LIVE_URL } : await getLiveStatus();
 
 /*
    Meta description: la de la prop manda; si la página no pasa ninguna, se usa
@@ -438,11 +456,23 @@ const schemaJson = JSON.stringify(pageSchema);
          )
       }
 
-      {!hideChrome && showHeaderLayer ? <HeaderLayer /> : null}
-
       {!hideChrome && <Header />}
 
-      <main class="relative min-h-[100svh] isolate">
+      {liveStatus?.active && <LiveBanner url={liveStatus.url} />}
+      {liveClient && <LiveBannerClient allowPreview={!siteConfig.isProduction} />}
+
+      {/*
+         overflow-x: clip (estilo inline: se aplica con o sin JS/Tailwind).
+         Los fondos full-bleed de varias secciones usan w-screen (100vw), que
+         INCLUYE la barra de scroll, así que se salían ~5px por lado (la mitad
+         de la barra). El overflow-x-hidden del <body> lo ocultaba pero la
+         página seguía siendo desplazable de lado por código o por el
+         navegador (selección de texto, Tab, Ctrl+F...): al desplazarse, todo
+         el contenido se corría 5px menos el header fixed (se notó con la
+         cinta de LiveBanner pegada a la navbar). "clip" recorta sin crear un
+         contenedor de scroll, así que no rompe ningún position: sticky.
+      */}
+      <main class="relative min-h-[100svh] isolate" style="overflow-x: clip;">
          {showGrid && <BackgroundGrid />}
          <div class="relative z-10">
             <div class:list={[disableCopy && 'no-copy']}>
@@ -931,7 +961,10 @@ const schemaJson = JSON.stringify(pageSchema);
            data-destination-type (params cta_name, placement,
            destination_type, destination_url, page_location).
          - data-ga-event sobreescribe el nombre (p.ej. "app_select" en las
-           tarjetas de apps, con app_id/app_name/app_type/list_name).
+           tarjetas de apps, con app_id/app_name/app_type/list_name) y
+           además manda sus otros data-* como parámetros en snake_case, más
+           link_url. Medir algo nuevo = data-ga-event="nombre" + sus data-*.
+           NO agregar otro listener de [data-ga-event]: contaría doble.
 
          "placement" se limita al catálogo corto del plan (header, hero,
          footer, sticky, contenido): sale de data-placement, o "hero" si la
@@ -954,6 +987,10 @@ const schemaJson = JSON.stringify(pageSchema);
       */}
       <script is:inline>
          (function () {
+            // Una sola vez por página, aunque el script se repita.
+            if (window.__gaEventsBound) return;
+            window.__gaEventsBound = true;
+
             var PLACEMENTS = ['header', 'hero', 'footer', 'sticky', 'contenido'];
 
             function placementOf(el) {
@@ -972,11 +1009,29 @@ const schemaJson = JSON.stringify(pageSchema);
                return params;
             }
 
+            // data-* que no se reenvían tal cual: texto que puede llevar datos
+            // personales, atributos técnicos (Astro, AOS, carrusel) y los que
+            // ya salen con otro nombre (list_name, method).
+            var SKIP = /^(gaEvent|message|externalLabel|sourceSection|shareMethod|(astro|aos|swipe).*)$/;
+
+            function dataParams(ds) {
+               var params = {};
+               for (var k in ds) {
+                  if (SKIP.test(k) || !ds[k]) continue;
+                  params[
+                     k.replace(/[A-Z]/g, function (m) {
+                        return '_' + m.toLowerCase();
+                     })
+                  ] = ds[k];
+               }
+               return params;
+            }
+
             document.addEventListener('click', function (e) {
                // window.gtag no existe sin PUBLIC_GA4_ID ni con ?minimal=1
                // (ver GoogleAnalytics.astro): no se emite nada.
                if (typeof window.gtag !== 'function') return;
-               var el = e.target.closest('a, button');
+               var el = e.target.closest && e.target.closest('a, button, [data-ga-event]');
                if (!el) return;
 
                var ds = el.dataset;
@@ -1014,7 +1069,13 @@ const schemaJson = JSON.stringify(pageSchema);
                   eventName = 'cta_click';
                }
 
-               var params = withApp({ placement: placementOf(el), page_location: location.href }, ds);
+               var params = ds.gaEvent ? dataParams(ds) : {};
+               params.placement = placementOf(el);
+               params.page_location = location.href;
+               withApp(params, ds);
+               // Sin query string, igual que destination_url (el enlace de
+               // compartir por WhatsApp lleva ahí el mensaje).
+               if (ds.gaEvent && destinationUrl) params.link_url = destinationUrl;
                if (ds.cta) params.cta_name = ds.cta;
                if (ds.destinationType) params.destination_type = ds.destinationType;
                if (destinationUrl) params.destination_url = destinationUrl;

@@ -5,13 +5,6 @@ import ImgLogoRespBlanco from '@assets/logo_resp_blanco.webp';
 // width=480 (~2x retina para el hueco máximo de 240px, ver skill Rendimiento)
 // en vez del tamaño real del archivo fuente.
 import ImgAsesoria from '@assets/Asesoria-gratuita.webp';
-import ImgHeroCiudad from '@assets/silencia-los-mensajes-amenazantes.webp';
-// Versión SOLO para móvil (2026-09-10, a pedido): mismo archivo con ~85px de
-// relleno negro sólido arriba/abajo (generado con sharp, tomando el color
-// real de las esquinas de la foto -- fondo ya era negro puro, no se nota la
-// costura). Ver el comentario junto a <picture> más abajo: el motivo es
-// puramente geométrico, no se puede resolver con clases de Tailwind.
-import ImgHeroCiudadMobile from '@assets/Silencia-los-mensajes-amenazantes-mobile.webp';
 import ButtonContact from '@components/ui/ButtonContact.astro';
 ---
 
@@ -19,16 +12,12 @@ import ButtonContact from '@components/ui/ButtonContact.astro';
    Sin pt-* /pb-* a propósito: a diferencia del resto del sitio, este
    ‹section› no usa "my-section" (margen, que colapsa con el margin-top de la
    siguiente sección y da el espaciado estándar de 4rem, ver
-   tailwind.config.mjs) sino min-h+flex para el centrado vertical. El
-   pt-16/md:pt-8 que tenía antes (espacio bajo el header, para cuando el H1
-   era lo primero del Hero) se quitó (2026-09-02) al pasar la foto de
-   portada a ser lo primero -- esa foto debe quedar pegada al borde de la
-   pantalla en móvil, y justo debajo del header en escritorio (ya resuelto
-   por ".header-spacer", ver Header.astro), sin un padding de más encima
-   dejando un hueco. Tampoco se agrega pb-* por la razón de siempre: no
-   colapsa con el mt-section de HomeSymptoms, se sumaría encima.
+   tailwind.config.mjs) sino min-h+flex para el centrado vertical. pt-16/md:pt-8 deja el
+   espacio bajo el header (el H1 es lo primero del Hero). Sin pb-*: no
+   colapsa con el mt-section de HomeSymptoms, se sumaría encima. (La foto
+   de portada con efecto de scroll que había aquí se quitó el 2026-12-23.)
 */}
-<section class="relative mx-auto flex min-h-[85vh] max-w-5xl flex-col items-center justify-center px-4 text-center md:min-h-[70vh]">
+<section class="relative mx-auto flex min-h-[85vh] max-w-5xl flex-col items-center justify-center px-4 pt-16 text-center md:min-h-[70vh] md:pt-8">
    {/*
       Fondo espacial: full-bleed (ignora el max-w del section con el truco
       left-1/2 + w-screen + -translate-x-1/2) para que llene todo el ancho
@@ -64,38 +53,7 @@ import ButtonContact from '@components/ui/ButtonContact.astro';
       escritorio (md+) se abre a 2 columnas: el texto queda a la izquierda y
       la órbita (intacta, sin cambios) es el elemento visual de la columna
       derecha.
-
-      Escenario de scroll (2026-09-02): este bloque queda "clavado" en
-      pantalla (position: sticky) mientras la foto de portada (Erik en la
-      calle) se le encima, se achica y se desvanece -- mismo criterio de
-      solo-lectura de scroll que .riesgo-track en RiskTimeline.astro (nunca
-      preventDefault()/scrollTo()). El wrapper mide más que la pantalla
-      (h-[170vh]) para darle "recorrido" al efecto mientras el escenario
-      queda pegado arriba; al terminar ese alto extra, se despega y sigue
-      el flujo normal (la card de "Asesoría gratuita" de más abajo). Al
-      vivir título+órbita y foto en el MISMO punto de pantalla (no uno
-      después del otro en la página), quedan a la vista en el instante en
-      que la foto se vuelve transparente -- a pedido explícito: "quiero que
-      el texto que sigue después de la imagen, prácticamente aparezca al
-      desvanecerse la imagen".
-
-      "items-end" en móvil (en vez de centrado): con el título solo (sin
-      órbita) centrado en una caja de 100vh, quedaba mucho aire debajo de
-      él -- ese aire, al despegarse el escenario, es lo que había que
-      scrollear de más antes de llegar a la card de "Asesoría gratuita"
-      (a pedido: "el título del hero deja otro espacio... con la card").
-      Pegando el título abajo, ese aire queda ARRIBA (invisible mientras
-      el escenario está clavado, tapado por la foto) y no después. El
-      pb-16 deja lugar justo sobre MobileBottomNav (aunque no es "fixed",
-      sigue siendo "sticky bottom-0" -- confirmado que igual queda
-      encimado sobre el contenido de abajo durante todo el scroll, no solo
-      al final de la página; medido en 45px de alto, este padding le deja
-      margen de sobra sin volver a abrir el hueco grande de antes). En
-      escritorio se mantiene centrado (md:items-center) -- ahí la órbita sí
-      llena ese espacio, así que no hay hueco que corregir.
    */}
-   <div id="home-hero-stage-wrapper" class="relative w-full h-[170vh]">
-      <div class="sticky top-0 flex h-screen w-full items-end justify-center pb-16 md:items-center md:pb-0">
    <div class="relative z-0 w-full md:grid md:grid-cols-2 md:items-center md:gap-10 lg:gap-16">
       <div class="relative">
          {/*
@@ -254,106 +212,7 @@ Frena el <span class="text-text_banner">acoso</span> de las <span class="text-te
       </div>
    </div>
 
-      {/*
-         Foto de portada: cubre el escenario por encima del título+órbita
-         (z-10) y se achica/desvanece por scroll -- ver el ‹script› al final
-         del archivo. Full-bleed dentro del escenario con el mismo truco que
-         el fondo espacial de arriba (left-1/2 + w-screen + -translate-x-1/2),
-         aunque el escenario herede el max-w-5xl angosto del ‹section›.
-         overflow-hidden sólo en ESTE div (no en el escenario completo) para
-         no arriesgar recortar el título+órbita si llegan a medir más que
-         100vh (zoom/fuente grande).
 
-         Imagen actual: sujeto (celular + burbujas de chat) ya centrado en la
-         foto original, así que "object-cover" con posición por defecto
-         (center) alcanza sin necesitar ningún "object-position" a la medida
-         (a diferencia de la foto anterior, de 2 personas a los lados).
-
-         Versión de imagen distinta SOLO para móvil (2026-09-10, a pedido: la
-         quería llenando toda la pantalla PERO sin verse "muy extendida").
-         Ambos pedidos chocan con "object-cover" puro: en un recorte tan
-         angosto y alto como un celular, "object-cover" ya muestra el alto
-         completo de la foto sin recortar (el ancho es lo que se recorta) --
-         no hay ningún ajuste de CSS que reduzca el "zoom" sin dejar de
-         cubrir la pantalla completa, porque el zoom lo define la proporción
-         ancho/alto real del archivo. La solución fue generar (con sharp,
-         ver el import de ImgHeroCiudadMobile) una segunda versión del MISMO
-         archivo con ~85px de relleno negro sólido arriba y abajo -- el
-         fondo de la foto ya era negro puro, así que no se nota ninguna
-         costura -- que achica el celular/las burbujas proporcionalmente
-         (menos "zoom" necesario para cubrir) sin dejar de llenar la
-         pantalla entera, porque "object-cover" sigue haciendo su trabajo
-         normal sobre el archivo ya modificado. En escritorio el recorte es
-         mucho menos angosto y no hace falta nada de esto, por eso ahí se
-         sigue usando el archivo original sin tocar.
-      */}
-      <div id="home-hero-image-cover" class="pointer-events-none absolute top-0 bottom-0 left-1/2 z-10 w-screen -translate-x-1/2 overflow-hidden">
-         <Image
-            src={ImgHeroCiudadMobile}
-            alt="Persona sosteniendo su teléfono mientras silencia mensajes de acoso de una app de préstamos"
-            widths={[640, 1024]}
-            sizes="100vw"
-            width={1917}
-            height={1706}
-            loading="eager"
-            fetchpriority="high"
-            class="block h-full w-full object-cover md:hidden"
-         />
-         <Image
-            src={ImgHeroCiudad}
-            alt="Persona sosteniendo su teléfono mientras silencia mensajes de acoso de una app de préstamos"
-            widths={[1024, 1536, 1920]}
-            sizes="100vw"
-            width={1917}
-            height={1536}
-            loading="eager"
-            fetchpriority="high"
-            class="hidden h-full w-full object-cover md:block"
-         />
-         {/* Degradado hacia el fondo real de la página (gray-300 / #050505, ver ‹body› en Layout.astro) para que el corte con lo de abajo sea gradual */}
-         <div
-            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-gray-300 dark:to-[#050505]"
-            aria-hidden="true"
-         >
-         </div>
-      </div>
-      </div>
-   </div>
-
-   {/*
-      Indicador de scroll (mismo pedido: "un indicador de scroll... para que
-      el usuario no sepa que debe hacer scroll") -- ícono de mouse + flecha,
-      centrado abajo de la pantalla. "fixed" respecto al viewport real, NO
-      "absolute" adentro de #home-hero-image-cover como el breadcrumb de
-      arriba: ese contenedor mide h-screen pero arranca a la altura del
-      header (74px de "header-spacer" en escritorio), así que su propio
-      "bottom" queda esos mismos 74px por debajo del viewport visible en la
-      carga inicial -- cualquier cosa anclada a SU borde inferior (como el
-      breadcrumb, que está anclado arriba, no sufre esto) nace ya tapada por
-      el borde de la pantalla. "fixed" evita el problema por completo
-      (ignora esa caja, se ancla al viewport de verdad) -- funciona porque
-      esta sección no tiene transform/filter propio, así que ningún
-      ancestro convierte el "fixed" en "absolute" (eso sí le pasaría si
-      viviera dentro de #home-hero-image-cover, que sí tiene transform vía
-      JS). Solo lectura de scroll, igual que el resto del efecto de esta
-      sección (ver script "initHeroStage" más abajo, que también controla su
-      opacidad): se desvanece apenas el usuario empieza a scrollear, no
-      hace falta que siga ahí una vez que ya entendió que hay más contenido
-      debajo -- por eso "fixed" no es un problema pese a persistir en el DOM
-      mientras el usuario sigue bajando por el resto de la página.
-   */}
-   <div
-      id="home-hero-scroll-cue"
-      class="pointer-events-none fixed inset-x-0 bottom-16 z-20 flex flex-col items-center gap-2 text-white md:bottom-10"
-      aria-hidden="true"
-   >
-      <span class="scroll-cue-mouse flex h-9 w-6 items-start justify-center rounded-full border-2 border-white/70 p-1.5">
-         <span class="scroll-cue-dot h-1.5 w-1.5 rounded-full bg-white"></span>
-      </span>
-      <svg class="scroll-cue-chevron h-3.5 w-3.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-      </svg>
-   </div>
 
    {/* Asesoría gratuita */}
    <div
@@ -632,49 +491,6 @@ Frena el <span class="text-text_banner">acoso</span> de las <span class="text-te
       }
    }
 
-   #home-hero-image-cover {
-      will-change: transform, opacity;
-      transform-origin: center center;
-   }
-
-   /*
-      Indicador de scroll: el punto "cae" dentro del mouse y se desvanece, la
-      flecha rebota debajo -- mismo lenguaje visual que cualquier cue de
-      "scroll down" (mouse + chevron), en blanco fijo (no depende de tema
-      claro/oscuro) porque vive siempre sobre la foto, nunca sobre el fondo
-      de la página.
-   */
-   #home-hero-scroll-cue {
-      transition: opacity 0.25s ease;
-   }
-   @keyframes scrollCueDot {
-      0% {
-         transform: translateY(0);
-         opacity: 1;
-      }
-      70%,
-      100% {
-         transform: translateY(10px);
-         opacity: 0;
-      }
-   }
-   .scroll-cue-dot {
-      animation: scrollCueDot 1.6s ease-in-out infinite;
-   }
-   @keyframes scrollCueChevron {
-      0%,
-      100% {
-         transform: translateY(0);
-         opacity: 0.6;
-      }
-      50% {
-         transform: translateY(4px);
-         opacity: 1;
-      }
-   }
-   .scroll-cue-chevron {
-      animation: scrollCueChevron 1.6s ease-in-out infinite;
-   }
 </style>
 
 <script>
@@ -778,54 +594,4 @@ Frena el <span class="text-text_banner">acoso</span> de las <span class="text-te
    // Escuchar el evento de Astro para navegaciones internas
    document.addEventListener('astro:page-load', initStars);
    document.addEventListener('astro:page-load', initShootingStars);
-</script>
-
-<script>
-   // Efecto de scroll (2026-09-02): la foto de portada, ya "clavada" en el
-   // mismo punto de pantalla que el título+órbita (ver "home-hero-stage-
-   // wrapper" en el markup de arriba), se achica y se desvanece a medida
-   // que se hace scroll -- solo LEE la posición del wrapper para calcular
-   // escala/opacidad, nunca preventDefault()/scrollTo() (mismo criterio de
-   // .riesgo-track en RiskTimeline.astro, no es scroll-jacking).
-   const initHeroStage = () => {
-      const wrapper = document.getElementById('home-hero-stage-wrapper');
-      const cover = document.getElementById('home-hero-image-cover');
-      const scrollCue = document.getElementById('home-hero-scroll-cue');
-      if (!wrapper || !cover || wrapper.dataset.ready === 'true') return;
-      wrapper.dataset.ready = 'true';
-
-      let ticking = false;
-
-      const apply = () => {
-         ticking = false;
-         const rect = wrapper.getBoundingClientRect();
-         const scrollable = rect.height - window.innerHeight;
-         const ratio = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
-
-         // translateX(-50%) primero: es lo que centra el full-bleed
-         // (clase "-translate-x-1/2" en el markup) -- si se pisa el
-         // "transform" completo con solo el scale(), se pierde ese
-         // centrado y la foto queda corrida a la derecha.
-         cover.style.transform = `translateX(-50%) scale(${1 - ratio * 0.15})`;
-         cover.style.opacity = String(1 - ratio);
-
-         // El cue de scroll ya cumplió su función apenas el usuario mueve la
-         // página un poco -- se apaga mucho más rápido que la foto (x6) para
-         // no competir con el título, que empieza a asomar bajo la foto.
-         if (scrollCue) scrollCue.style.opacity = String(Math.max(0, 1 - ratio * 6));
-      };
-
-      const onScroll = () => {
-         if (ticking) return;
-         ticking = true;
-         requestAnimationFrame(apply);
-      };
-
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', apply);
-      apply();
-   };
-
-   initHeroStage();
-   document.addEventListener('astro:page-load', initHeroStage);
 </script>
