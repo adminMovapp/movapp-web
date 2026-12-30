@@ -6,9 +6,8 @@
 //
 // La cinta viaja dentro de un <template>: inerte, no se ve ni la leen los
 // buscadores ni quien no tiene JavaScript. Solo se inserta si el live está
-// activo, y sin mover de golpe lo que la persona está leyendo:
-//  - Último estado guardado hace menos de 1 min (sessionStorage): se inserta
-//    antes de pintar el contenido, igual que en SSR.
+// activo (se consulta en cada carga, sin guardar nada), y sin mover de golpe
+// lo que la persona está leyendo:
 //  - Arriba de la página: cinta y contenido bajan juntos, deslizándose.
 //  - Con scroll: se compensa el alto de la cinta y el texto no se mueve; solo
 //    entra la cinta por arriba. Excepción: si se llegó por un enlace a un
@@ -32,8 +31,6 @@ const apiUrl = getApiUrl();
 
 <script is:inline define:vars={{ apiUrl, allowPreview }}>
    (function () {
-      var KEY = 'mv_live';
-      var TTL = 60 * 1000;
       var tpl = document.getElementById('live-banner-template');
       if (!tpl || !tpl.content) return;
 
@@ -93,14 +90,6 @@ const apiUrl = getApiUrl();
          return;
       }
 
-      try {
-         var saved = JSON.parse(sessionStorage.getItem(KEY));
-         if (saved && Date.now() - saved.at < TTL) {
-            if (saved.on) insert(saved.url);
-            return;
-         }
-      } catch (e) {}
-
       if (!window.fetch) return;
       fetch(apiUrl, { cache: 'no-store' })
          .then(function (res) {
@@ -109,11 +98,7 @@ const apiUrl = getApiUrl();
          })
          .then(function (data) {
             var banner = (data && data.banner) || {};
-            var on = banner.activo === true;
-            try {
-               sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), on: on, url: banner.url_redireccion }));
-            } catch (e) {}
-            if (on) reveal(banner.url_redireccion);
+            if (banner.activo === true) reveal(banner.url_redireccion);
          })
          .catch(function () {}); // API caída: sin banner, la página sigue igual
    })();

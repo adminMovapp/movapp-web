@@ -52,11 +52,8 @@ export const DEFAULT_LIVE_URL = `${URLS.tiktok.replace(/\/+$/, '')}/live`;
 // Corto a propósito: lo consulta Layout.astro en cada página SSR, y una API
 // lenta no debe frenar el sitio entero.
 const TIMEOUT_MS = 1000;
-// Caché en memoria de la instancia de la función SSR. Corto (1 min) para que
-// el banner se encienda/apague casi al momento; cachea también los fallos
-// (null), así una API caída no se reintenta en cada visita.
-const CACHE_TTL_MS = 60 * 1000;
-let cache: { at: number; data: BannerApiResponse | null } | null = null;
+// Sin caché, a propósito: cada carga de página vuelve a consultar la API, para
+// que encender, apagar o cambiar url_redireccion se vea en el siguiente refresh.
 
 export function getApiUrl(): string {
    const runtime = typeof process !== 'undefined' ? process.env.LIVE_STATUS_API_URL : undefined;
@@ -64,17 +61,14 @@ export function getApiUrl(): string {
 }
 
 async function fetchBanner(apiUrl: string): Promise<BannerApiResponse | null> {
-   if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.data;
-   let data: BannerApiResponse | null = null;
    try {
-      const res = await fetch(apiUrl, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const res = await fetch(apiUrl, { cache: 'no-store', signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (!res.ok) throw new Error(`${res.status} ${apiUrl}`);
-      data = (await res.json()) as BannerApiResponse;
+      return (await res.json()) as BannerApiResponse;
    } catch (err) {
       console.error('[live] No se pudo leer el estado del live de', apiUrl, err);
+      return null;
    }
-   cache = { at: Date.now(), data };
-   return data;
 }
 
 function safeLiveUrl(value: unknown): string {
