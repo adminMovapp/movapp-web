@@ -76,6 +76,15 @@ export const BLOG_HOME_SECTIONS = [
       // fijarse en la fecha lo habría desordenado en silencio. `date` es la
       // fecha corta que se muestra en la tarjeta (BlogCategorySection.astro).
       articles: [
+         // 2026-12-30: préstamos gota a gota (las 3 secciones suman ahora 38).
+         // La fecha (Diciembre 30, 2026) lo ordena primero sola.
+         { slug: 'prestamos-gota-gota', title: 'La SSC de CDMX alerta sobre la extorsión con préstamos gota a gota' },
+         // 2026-12-29: cuesta de enero (las 3 secciones suman ahora 37). La
+         // fecha (Diciembre 29, 2026) lo ordena sola.
+         {
+            slug: 'cuesta-enero',
+            title: 'Por qué en la cuesta de enero aumenta el riesgo de caer en préstamos abusivos',
+         },
          // 2026-12-21: robo de identidad en apps de préstamos (las 3
          // secciones suman ahora 34). La fecha (Diciembre 21, 2026) lo ordena
          // primero sola.
