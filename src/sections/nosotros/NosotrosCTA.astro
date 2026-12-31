@@ -5,7 +5,6 @@
 import TechCard from '@components/ui/TechCard.astro';
 import ButtonContact from '@components/ui/ButtonContact.astro';
 import StarField from '@components/decorative/StarField.astro';
-import { NOSOTROS_WHATSAPP_MENSAJE } from '@constants/nosotros.ts';
 ---
 
 <section class="relative mx-auto my-section w-full max-w-4xl px-4" data-aos="fade-up">
@@ -25,7 +24,7 @@ import { NOSOTROS_WHATSAPP_MENSAJE } from '@constants/nosotros.ts';
          <ButtonContact
             id="whatsapp-nosotros-cta"
             label="Hablar con un asesor por WhatsApp"
-            message={NOSOTROS_WHATSAPP_MENSAJE}
+            message="¡Hola! Una app de préstamos me está acosando y quiero que revisen mi caso."
             fullWidth
             pageType="nosotros"
             sectionName="cta_final"
