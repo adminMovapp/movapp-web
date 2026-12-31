@@ -4,8 +4,17 @@
 // handles; la etiqueta "WhatsApp oficial" va en peso normal.
 // Móvil: texto arriba y tarjetas debajo. Escritorio: texto a la izquierda;
 // WhatsApp y Señal de alerta en una columna y Redes oficiales en otra.
+// Enlaces (dic. 2026): el número abre la misma URL que el botón de cierre y
+// cada red lleva el suyo. rel="noopener me" a propósito (perfiles propios).
 import TechCard from '@components/ui/TechCard.astro';
 import StarField from '@components/decorative/StarField.astro';
+import { URLS, whatsappUrl } from '@utils/config.jsx';
+import { NOSOTROS_WHATSAPP_MENSAJE } from '@constants/nosotros.ts';
+
+// py-2: área táctil cómoda en móvil sin mover el interlineado.
+const linkClass =
+   'inline-block py-2 font-bold text-text_banner underline underline-offset-4 transition-opacity hover:opacity-75';
+const externo = { target: '_blank', rel: 'noopener me' };
 ---
 
 <section class="relative mx-auto my-section w-full max-w-6xl px-4" data-aos="fade-up">
@@ -29,7 +38,17 @@ import StarField from '@components/decorative/StarField.astro';
          <div class="grid gap-4">
             <TechCard label="whatsapp" bodyClass="p-5">
                <p class="text-base text-gray-700 dark:text-white/80">WhatsApp oficial</p>
-               <p class="mt-2 text-base"><strong class="font-bold text-text_banner">+52 55 7876 7442</strong></p>
+               <p class="text-base">
+                  <a
+                     id="whatsapp-nosotros-verificar"
+                     href={whatsappUrl(NOSOTROS_WHATSAPP_MENSAJE)}
+                     class={linkClass}
+                     data-page-type="nosotros"
+                     data-section-name="verificar"
+                     data-destination-type="whatsapp"
+                     {...externo}>+52 55 7876 7442</a
+                  >
+               </p>
             </TechCard>
             <TechCard label="alerta" bodyClass="p-5">
                <strong class="block text-base font-bold text-text_banner">Señal de alerta</strong>
@@ -41,10 +60,14 @@ import StarField from '@components/decorative/StarField.astro';
          <TechCard label="redes" bodyClass="p-5">
             <strong class="block text-base font-bold text-text_banner">Redes oficiales</strong>
             <p class="mt-2 text-sm text-gray-700 dark:text-white/80 md:text-base">
-               TikTok, Facebook e Instagram:<br /><strong class="font-bold text-text_banner">@movappbymann</strong>
+               <a href={URLS.tiktok} class={linkClass} {...externo}>TikTok</a>, <a
+                  href={URLS.facebook}
+                  class={linkClass}
+                  {...externo}>Facebook</a
+               > e <a href={URLS.instagram} class={linkClass} {...externo}>Instagram</a>:<br /><strong class="font-bold text-text_banner">@movappbymann</strong>
             </p>
             <p class="mt-4 text-sm text-gray-700 dark:text-white/80 md:text-base">
-               YouTube:<br /><strong class="font-bold text-text_banner">@elhackfunciona</strong>
+               YouTube:<br /><a href={URLS.youtube} class={linkClass} {...externo}>@elhackfunciona</a>
             </p>
          </TechCard>
       </div>

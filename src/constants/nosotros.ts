@@ -11,7 +11,7 @@ import { authorPath, personJobTitle, type AuthorProfile } from '@constants/autho
 import FotoErik from '@assets/Foto_Erik_Nosotros.jpeg';
 import FotoDalia from '@assets/Foto_Dalia_Nosotros.jpg';
 
-/** "Movapp en breve" (hero). Etiqueta + valor en negritas. */
+/** "MOVAPP en breve" (hero). Etiqueta + valor en negritas. */
 export const NOSOTROS_BREVE = [
    { label: 'Desde', value: '2021' },
    { label: 'Revisión de tu caso', value: 'Gratuita' },
@@ -20,7 +20,12 @@ export const NOSOTROS_BREVE = [
 ];
 
 export const NOSOTROS_MISION =
-   'Nuestra misión es brindar protección, bienestar y acompañamiento a personas afectadas por doxing, mediante servicios especializados, soluciones digitales y orientación humana que les ayuden a recuperar su tranquilidad, seguridad y control.';
+   'Nuestra misión es brindar protección, bienestar y acompañamiento a personas afectadas por apps de préstamo no reguladas (montadeudas) y por el doxing que usan para presionarlas, es decir, la difusión de sus datos y contactos, mediante servicios especializados, soluciones digitales y orientación humana que les ayuden a recuperar su tranquilidad, seguridad y control.';
+
+// Mensaje precargado del botón de cierre y del número en "Cómo saber que hablas
+// con MOVAPP": ambos deben abrir exactamente la misma URL de WhatsApp.
+export const NOSOTROS_WHATSAPP_MENSAJE =
+   '¡Hola! Una app de préstamos me está acosando y quiero que revisen mi caso.';
 
 export const NOSOTROS_VISION = [
    'Ser una organización líder en el desarrollo de soluciones tecnológicas con sentido humano, para la protección, orientación y acompañamiento de personas afectadas por doxing.',
@@ -56,7 +61,7 @@ export const NOSOTROS_VALORES = [
       title: 'Compromiso social',
       icon: 'personas',
       color: '#c084fc',
-      text: 'Trabajamos para generar conciencia, prevenir doxing y ayudar a que más personas conozcan sus derechos. MOVAPP no solo atiende casos: busca crear un impacto positivo en la sociedad.',
+      text: 'Trabajamos para generar conciencia sobre los montadeudas, prevenir el doxing y ayudar a que más personas conozcan sus derechos. MOVAPP no solo atiende casos: busca crear un impacto positivo en la sociedad.',
    },
 ] as const;
 
