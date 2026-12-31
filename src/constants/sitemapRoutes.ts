@@ -89,7 +89,7 @@ const STATIC_PAGES: SitemapEntry[] = [
    { path: '/testimonios/', lastmod: '2026-08-27' }, // 9fca017 Actualización web 1
    { path: '/preguntas-frecuentes/', lastmod: '2026-08-27' }, // 9fca017 Actualización web 1
    { path: '/prensa/', lastmod: '2026-09-29' }, // 5a2c16a Landing preliminar Prensa
-   { path: '/nosotros/', lastmod: '2026-12-30' }, // Correcciones de copy y enlaces oficiales
+   { path: '/nosotros/', lastmod: '2026-12-23' }, // Nueva landing Nosotros (quitó el 301 a /)
    { path: '/aviso-de-privacidad/', lastmod: '2026-10-12' }, // 4a0e8d3 Nuevo Aviso y Términos
    { path: '/terminos-y-condiciones/', lastmod: '2026-10-12' }, // 4a0e8d3 Nuevo Aviso y Términos
 ];
