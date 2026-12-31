@@ -76,8 +76,15 @@ import ImgJointEsasConsumerProtectionDayRoma from '@assets/blog-joint-esas-consu
 // identidad en apps de préstamos 1200x630.jpg" (1200x630, la proporción del
 // og:image), convertida a .webp con el patrón blog-<slug>.
 import ImgRoboIdentidad from '@assets/blog-robo-identidad.webp';
+// 2026-12-29 y 2026-12-30, cuesta de enero y préstamos gota a gota:
+// entregadas en .png (1200x630, la proporción del og:image), convertidas a
+// .webp con el patrón blog-<slug>.
+import ImgCuestaEnero from '@assets/blog-cuesta-enero.webp';
+import ImgPrestamosGotaGota from '@assets/blog-prestamos-gota-gota.webp';
 
 export const BLOG_IMAGES: Record<string, ImageMetadata> = {
+   'prestamos-gota-gota': ImgPrestamosGotaGota,
+   'cuesta-enero': ImgCuestaEnero,
    'robo-identidad': ImgRoboIdentidad,
    'lecredi-es-confiable': ImgLecrediEsConfiable,
    'joint-esas-consumer-protection-day-roma': ImgJointEsasConsumerProtectionDayRoma,

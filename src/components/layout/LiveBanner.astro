@@ -1,0 +1,422 @@
+---
+// Banner "Estamos en vivo en TikTok". Layout.astro decide si se monta (ver
+// src/api/liveStatus.ts: lo enciende el backend); este componente solo pinta.
+// El enlace llega ya validado desde ahí (siempre es de tiktok.com).
+//
+// Toda la cinta es el <a>: no hay un botón concreto que presionar.
+//
+// Posición: "sticky", no "fixed" -- ocupa su propio espacio en el flujo (no
+// tapa contenido ni necesita spacer) y se queda pegado mientras se hace
+// scroll. Vive como hijo directo del <body> (entre Header y <main>), así que
+// su "carril" de sticky es toda la página. En escritorio (lg+, mismo
+// breakpoint del header) se pega justo bajo el header fixed: top 74px = alto
+// del header sin scroll (ver .header-spacer en Header.astro); en su forma de
+// píldora el borde inferior del header queda en ~74.8px (margin-top +0.75rem,
+// padding -0.7rem), así que sigue pegado. Además, en escritorio la cinta
+// imita la transformación a píldora del header (mismo --pill de 0 a 1 por
+// scroll, mismo ancho final, ver el script de Header.astro y el de abajo):
+// header y cinta se ven como UNA sola pieza -- el header aplana sus esquinas
+// inferiores (regla :has() de abajo) y la cinta redondea las suyas. En móvil no hay header arriba (la
+// barra de navegación está abajo, MobileBottomNav), así que va en top 0,
+// como una segunda barra. Mismo motivo que MobileBottomNav para preferir
+// sticky en móvil: "fixed" se ancla al layout viewport y flota en iOS.
+//
+// GA4: lo mide el listener delegado de Layout.astro por atributos, sin script
+// propio -- evento "live_click" (data-ga-event) con cta_name,
+// destination_type, destination_url y placement "header".
+//
+// Estilos en este <style> con scope (siempre inlineado), no en Tailwind: el
+// alto queda fijo desde el primer pintado y no hay salto de layout cuando
+// carga global.css (ver skill Rendimiento). Lo visual va bajo html.js: sin
+// JavaScript queda un enlace de texto simple, con el texto íntegro. Solo se
+// animan transform/opacity/background-position (compositor, sin reflow).
+interface Props {
+   url: string;
+}
+
+const { url } = Astro.props;
+---
+
+<a
+   id="live-banner-tiktok"
+   class="live-banner"
+   href={url}
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="En vivo: estamos transmitiendo en TikTok. Ver ahora"
+   data-ga-event="live_click"
+   data-cta="tiktok_live_banner"
+   data-destination-type="tiktok"
+   data-placement="header"
+>
+   <span class="lb-scan" aria-hidden="true"></span>
+   <span class="lb-pulse" aria-hidden="true"></span>
+   <span class="lb-pulse lb-pulse-2" aria-hidden="true"></span>
+
+   <span class="lb-inner">
+      <span class="lb-badge">
+         <span class="lb-dot"><span class="lb-ring"></span></span>
+         En vivo
+      </span>
+
+      <span class="lb-text">
+         <span class="lb-desk">Estamos transmitiendo </span>en TikTok
+      </span>
+
+      <span class="lb-cta">
+         <span class="lb-desk">Entrar al live</span> <span class="lb-mob">Ver ahora</span>
+         <span class="lb-chevrons" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
+      </span>
+   </span>
+</a>
+
+<style>
+   :global(html.js) .live-banner {
+      position: sticky;
+      top: 0;
+      z-index: 45; /* bajo el header (z-50), sobre el contenido */
+      display: block;
+      box-sizing: border-box; /* sin preflight de Tailwind: el borde de lg+ no debe sumar ancho */
+      height: 44px;
+      overflow: hidden;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(90deg, #140003 0%, #4a000c 22%, #b0001c 50%, #4a000c 78%, #140003 100%);
+      background-size: 200% 100%;
+      animation: lbFlow 6s linear infinite;
+      /* Líneas de neón arriba y abajo */
+      box-shadow:
+         inset 0 1px 0 rgb(255 60 80 / 0.9),
+         inset 0 -1px 0 rgb(255 60 80 / 0.9),
+         0 6px 22px -6px rgb(255 20 50 / 0.65);
+      transition:
+         box-shadow 0.25s ease,
+         filter 0.25s ease;
+   }
+   @keyframes lbFlow {
+      from {
+         background-position: 0% 0;
+      }
+      to {
+         background-position: 200% 0;
+      }
+   }
+   :global(html.js) .live-banner:hover,
+   :global(html.js) .live-banner:focus-visible {
+      filter: brightness(1.15) saturate(1.1);
+      box-shadow:
+         inset 0 1px 0 #ff5a6e,
+         inset 0 -1px 0 #ff5a6e,
+         0 8px 30px -4px rgb(255 20 50 / 0.9);
+   }
+   :global(html.js) .live-banner:active {
+      filter: brightness(0.95);
+   }
+   :global(html.js) .live-banner:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -4px;
+   }
+
+   /* Textura de scanlines (solo horizontales: una rejilla vertical dejaba
+      una línea a 1-4px del borde según el ancho, que se veía como un borde
+      desalineado con el de la navbar). */
+   :global(html.js) .lb-scan {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px);
+   }
+
+   /* Pulsos: ondas de luz roja que nacen del centro de la cinta y se
+      expanden hacia los lados desvaneciéndose, dos alternadas (como un
+      latido). Solo transform/opacity: las mueve el compositor. */
+   :global(html.js) .lb-pulse {
+      position: absolute;
+      top: -50%;
+      bottom: -50%;
+      left: 50%;
+      width: 60%;
+      margin-left: -30%;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgb(255 120 140 / 0.85) 0%, rgb(255 50 80 / 0.45) 30%, transparent 68%);
+      opacity: 0;
+      transform: scaleX(0.15);
+      animation: lbPulse 2.4s cubic-bezier(0.25, 0.6, 0.3, 1) infinite;
+   }
+   /* Frente de la onda: anillo fino que se expande con el pulso */
+   :global(html.js) .lb-pulse::after {
+      content: '';
+      position: absolute;
+      inset: 18% 4%;
+      border-radius: 50%;
+      border: 1.5px solid rgb(255 170 180 / 0.75);
+      box-shadow:
+         0 0 12px rgb(255 60 90 / 0.8),
+         inset 0 0 10px rgb(255 60 90 / 0.5);
+   }
+   :global(html.js) .lb-pulse-2 {
+      animation-delay: 1.2s;
+   }
+   @keyframes lbPulse {
+      0% {
+         opacity: 0;
+         transform: scaleX(0.15);
+      }
+      15% {
+         opacity: 1;
+      }
+      100% {
+         opacity: 0;
+         transform: scaleX(1.9);
+      }
+   }
+
+   :global(html.js) .lb-inner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      height: 100%;
+      padding: 0 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+   }
+
+   /* Badge con esquinas recortadas (estilo HUD) */
+   :global(html.js) .lb-badge {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.32rem 0.6rem 0.32rem 0.5rem;
+      background: #fff;
+      color: #c00020;
+      font-size: 0.625rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+   }
+   :global(html.js) .lb-dot {
+      position: relative;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: #ff1f3d;
+   }
+   :global(html.js) .lb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #ff1f3d;
+      animation: lbRing 1.4s ease-out infinite;
+   }
+   @keyframes lbRing {
+      0% {
+         transform: scale(1);
+         opacity: 0.8;
+      }
+      100% {
+         transform: scale(3);
+         opacity: 0;
+      }
+   }
+
+   :global(html.js) .lb-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0 10px rgb(255 80 100 / 0.8);
+   }
+
+   :global(html.js) .lb-cta {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 0.3rem;
+      padding-left: 0.6rem;
+      border-left: 1px solid rgb(255 255 255 / 0.35);
+      font-weight: 800;
+   }
+   :global(html.js) .lb-chevrons {
+      display: inline-flex;
+      font-style: normal;
+      font-size: 1rem;
+      line-height: 1;
+   }
+   :global(html.js) .lb-chevrons i {
+      font-style: normal;
+      margin-left: -1px;
+      animation: lbChevron 1.2s ease-in-out infinite;
+   }
+   :global(html.js) .lb-chevrons i:nth-child(2) {
+      animation-delay: 0.15s;
+   }
+   :global(html.js) .lb-chevrons i:nth-child(3) {
+      animation-delay: 0.3s;
+   }
+   @keyframes lbChevron {
+      0%,
+      100% {
+         opacity: 0.25;
+         transform: translateX(0);
+      }
+      50% {
+         opacity: 1;
+         transform: translateX(2px);
+      }
+   }
+   :global(html.js) .live-banner:hover .lb-chevrons {
+      transform: translateX(3px);
+      transition: transform 0.2s ease;
+   }
+
+   /* Texto según ancho: en móvil la versión corta */
+   :global(html.js) .lb-desk {
+      display: none;
+   }
+
+   /* Enlaces a anclas (#fuente-3, #preguntas-frecuentes): suma el alto de la
+      cinta al scroll-margin de cada destino para que no quede tapado. */
+   :global(html.js:has(#live-banner-tiktok)) {
+      scroll-padding-top: 46px;
+   }
+
+   @media (min-width: 768px) {
+      :global(html.js) .live-banner {
+         height: 46px;
+      }
+      :global(html.js) .lb-inner {
+         gap: 1rem;
+         letter-spacing: 0.12em;
+         font-size: 0.8125rem;
+      }
+      :global(html.js) .lb-badge {
+         font-size: 0.6875rem;
+      }
+      :global(html.js) .lb-cta {
+         padding-left: 1rem;
+      }
+      :global(html.js) .lb-desk {
+         display: inline;
+      }
+      :global(html.js) .lb-mob {
+         display: none;
+      }
+   }
+
+   /* Escritorio: el header fixed se muestra desde lg -- pegado justo debajo */
+   @media (min-width: 1024px) {
+      :global(html.js) .live-banner {
+         --pill: 0;
+         --pill-target-width: 100%;
+         top: calc(74px + var(--pill) * 0.8px);
+         width: calc(100% - (var(--pill) * (100% - var(--pill-target-width))));
+         margin-inline: auto;
+         border-radius: 0 0 calc(var(--pill) * 1.5rem) calc(var(--pill) * 1.5rem);
+         /* Contorno de 1px en los lados, igual al borde de la píldora del
+            header (Header.astro: --pill-border-alpha 0.25 en claro / 0.1 en
+            oscuro), para que siga sin corte de la navbar a la cinta. Con
+            sombra interior y no con "border": no ocupa espacio, así la
+            textura y el neón llegan hasta el borde también con --pill 0
+            (borde transparente). Sin neón arriba: ahí se une con el header. */
+         --lb-edge: rgb(129 73 226 / calc(var(--pill) * 0.25));
+         box-shadow:
+            inset 0 -1px 0 rgb(255 60 80 / 0.9),
+            inset 1px 0 0 var(--lb-edge),
+            inset -1px 0 0 var(--lb-edge),
+            0 10px 26px -8px rgb(255 20 50 / 0.7);
+      }
+      :global(html.js.dark) .live-banner {
+         --lb-edge: rgb(255 255 255 / calc(var(--pill) * 0.1));
+      }
+      :global(html.js) .live-banner:hover,
+      :global(html.js) .live-banner:focus-visible {
+         box-shadow:
+            inset 0 -1px 0 #ff5a6e,
+            inset 1px 0 0 var(--lb-edge),
+            inset -1px 0 0 var(--lb-edge),
+            0 12px 32px -6px rgb(255 20 50 / 0.9);
+      }
+      /* El header (Header.astro) se une a la cinta: esquinas inferiores
+         rectas y sin borde abajo mientras haya live. */
+      :global(html.js body:has(#live-banner-tiktok) #siteHeader),
+      :global(html.js #siteHeader.has-live-banner) {
+         border-bottom-left-radius: 0;
+         border-bottom-right-radius: 0;
+         border-bottom-color: transparent;
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      :global(html.js) .live-banner,
+      :global(html.js) .lb-pulse,
+      :global(html.js) .lb-ring,
+      :global(html.js) .lb-chevrons i {
+         animation: none;
+      }
+   }
+</style>
+
+<script is:inline>
+   // Escritorio: la cinta se alinea con la navbar MIDIENDO la navbar real en
+   // cada frame (izquierda, ancho y borde inferior), no copiando su fórmula:
+   // así coincide aunque el navegador redondee distinto, haya zoom o cambie
+   // el tamaño de letra. El CSS de arriba (misma fórmula --pill que
+   // Header.astro) solo cubre el primer pintado, antes de que corra esto.
+   // Los listeners se registran DESPUÉS de los del header (este script va
+   // después en el DOM), así que en cada frame el header ya se actualizó
+   // cuando se mide. El header es fixed: medirlo no fuerza reflow del resto.
+   (function () {
+      var el = document.getElementById('live-banner-tiktok');
+      var header = document.getElementById('siteHeader');
+      if (!el) return;
+      var RANGE = 120;
+      var desktop = window.matchMedia('(min-width: 1024px)');
+      var ticking = false;
+
+      // Une la navbar con la cinta (esquinas inferiores rectas, sin borde
+      // abajo). Por JS además de la regla :has() del CSS, para navegadores
+      // sin soporte de :has().
+      if (header) header.classList.add('has-live-banner');
+
+      function update() {
+         ticking = false;
+         el.style.setProperty('--pill', Math.min(Math.max(window.scrollY / RANGE, 0), 1).toFixed(4));
+         el.style.setProperty('--pill-target-width', Math.min(window.innerWidth - 64, 1152) + 'px');
+         if (!header || !desktop.matches) {
+            el.style.removeProperty('width');
+            el.style.removeProperty('margin-left');
+            el.style.removeProperty('top');
+            return;
+         }
+         var r = header.getBoundingClientRect();
+         if (!r.width) return; // header oculto
+         el.style.width = r.width + 'px';
+         // + scrollX: la cinta está en el flujo (se mueve si la página se
+         // desplaza de lado) y el header es fixed (no se mueve).
+         el.style.marginLeft = r.left + window.scrollX + 'px';
+         el.style.top = r.bottom + 'px';
+      }
+      function schedule() {
+         if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+         }
+      }
+      update();
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      if (desktop.addEventListener) desktop.addEventListener('change', schedule);
+      // Por si la fuente/logo terminan de cargar y cambian el alto del header
+      window.addEventListener('load', schedule);
+      document.addEventListener('app:styles-ready', schedule);
+   })();
+</script>
